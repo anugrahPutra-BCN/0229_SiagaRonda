@@ -1,4 +1,4 @@
-### Minggu 9 — Pengumpulan Judul, Deskripsi, dan Fitur Proyek
+### Minggu 9 — Pengumpulan Judul, Deskripsi, dan Fitur Proyek(9 - 15 November 2026)
 
 Pada minggu ini, dilakukan penentuan konsep awal proyek akhir SiagaRonda. Kegiatan yang dilakukan meliputi:
 
@@ -11,7 +11,7 @@ Pada minggu ini, dilakukan penentuan konsep awal proyek akhir SiagaRonda. Kegiat
 
 **Hasil:** dari kegiatan ini adalah ditetapkannya judul, deskripsi, serta daftar fitur utama SiagaRonda sebagai dasar untuk tahap analisis dan perancangan sistem.
 
-### Minggu 10 — Penyusunan Awal Software Requirements Specification (SRS)
+### Minggu 10 — Penyusunan Awal Software Requirements Specification (SRS) (16 - 22 November 2026)
 
 Pada minggu ini, dilakukan penyusunan awal dokumen Software Requirements Specification (SRS) untuk proyek SiagaRonda. Kegiatan yang dilakukan meliputi:
 
@@ -25,7 +25,7 @@ Pada minggu ini, dilakukan penyusunan awal dokumen Software Requirements Specifi
 
 **Hasil:** dari kegiatan ini adalah tersusunnya draf awal dokumen SRS SiagaRonda yang akan dikembangkan dan disempurnakan pada tahap berikutnya.
 
-### Pertemuan 11 — Penyusunan Software Requirements Specification (SRS)
+### Pertemuan 11 — Penyusunan Software Requirements Specification (SRS) (23 - 29 November 2026)
 
 Pada pertemuan ke-12, dilakukan penyusunan dan penyelesaian dokumen Software Requirements Specification (SRS) untuk proyek SiagaRonda. Kegiatan yang dilakukan meliputi:
 
@@ -43,7 +43,7 @@ Pada pertemuan ke-12, dilakukan penyusunan dan penyelesaian dokumen Software Req
 
 **Hasil:** Dokumen SRS SiagaRonda beserta rancangan diagram, database, daftar endpoint API, dan Issues List.
 
-### Pertemuan 12 — Revisi Dokumen SRS SiagaRonda
+### Pertemuan 12 — Revisi Dokumen SRS SiagaRonda (30 November - 6 Desember 2026)
 
 Pada pertemuan ke-12, dilakukan revisi dokumen Software Requirements Specification (SRS) proyek SiagaRonda berdasarkan masukan dan evaluasi pada pertemuan sebelumnya. Kegiatan yang dilakukan meliputi:
 
@@ -56,3 +56,13 @@ Pada pertemuan ke-12, dilakukan revisi dokumen Software Requirements Specificati
 - Memperbaiki format dokumen, penomoran, dan daftar isi.
 
 **Hasil:** Dokumen SRS SiagaRonda yang telah direvisi berdasarkan masukan evaluasi, mencakup perbaikan Use Case Diagram, ERD, RAT, dan penambahan Kamus Data.
+
+### Minggu 13 (7–13 Desember 2026)
+
+Berikut adalah catatan progres pengembangan backend SiagaRonda yang direkonstruksi secara riil berdasarkan riwayat git commit:
+- **Fondasi API** (`6de4a13`): Skema MySQL dan seed akun awal (`ketuart`, `warga01`–`warga08`), skeleton Express, autentikasi JWT (login, refresh, logout), CRUDS warga, jadwal ronda, kehadiran, tukar giliran, dan catatan kejadian, rekap kehadiran, pemasangan seluruh route dengan zona waktu WIB, serta skrip uji end-to-end.
+- **Database Tepat 5 Tabel SRS** (`d6b57de`, `7a85e6b`): Lima tabel `users`, `jadwal_ronda`, `kehadiran`, `tukar_giliran`, `catatan_kejadian` dengan nama kolom persis kamus data SRS B.4.1, foreign key `ON DELETE CASCADE` dari jadwal ke kehadiran dan tukar giliran, dan peserta jadwal pada kolom JSON `peserta_ids` yang divalidasi di service layer.
+- **Perbaikan Logika Inti** (`35e48fb`, `7bec251`): Jadwal lampau tetap dapat diubah status/posnya tanpa mengubah tanggal, dan pengajuan tukar yang masih menunggu otomatis ditolak saat warga terkait dinonaktifkan agar tidak menggantung.
+- **Hardening Autentikasi** (`e771c74`, `007b52c`, `48a878d`): Pencabutan access token sesi lama melalui `session_version` saat refresh, login, dan logout; kode error 401 yang stabil untuk klien (`ACCESS_TOKEN_EXPIRED`, `SESSION_REVOKED`, `ACCESS_TOKEN_INVALID`, `TOKEN_MISSING`, `ACCOUNT_INACTIVE`); refresh token 7 hari bergulir terotasi dengan hash SHA-256 di database, akses token 15 menit untuk dua role (`ketua_rt`, `warga`).
+- **Endpoint Tepat 28 SRS B.5** (`62a426c`, `bf1a48e`): Nama kolom disamakan persis kamus data (`id_user`, `alamat_blok`, `aktif`, `status_kehadiran`, `waktu_pencatatan`, `status_pengajuan`, `nama_file_foto`), path tukar giliran menjadi `/tukar-giliran` dengan `PUT /:id/keputusan`, dan seluruh endpoint berjumlah tepat 28 — warga melihat jadwal/riwayat miliknya lewat `GET /jadwal` dan `GET /kehadiran` yang terfilter per role, memilih pengganti dari daftar dasar `GET /warga`, serta ekspor CSV lewat `GET /rekap?format=csv` dalam satu transaksi untuk perpindahan penugasan dan penyesuaian kehadiran.
+- **Validasi & Pengujian** (`b5f71ad`): Validasi pada setiap modul (username unik dan pola, kata sandi 8–100 karakter, tanggal tidak lampau, anti-bentrok tanggal + shift, status dari enum, alasan tukar wajib, nama berkas foto anti-traversal, periode `YYYY-MM`) dengan respons `400`/`403`/`404`/`409` yang konsisten; koleksi Thunder Client 72 request (118 assertion) dan uji end-to-end 66 skenario dinyatakan lulus semua.
