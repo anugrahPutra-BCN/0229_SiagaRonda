@@ -1,0 +1,42 @@
+<resources>
+    <!-- Skala jarak -->
+    <dimen name="spacing_xxs">4dp</dimen>
+    <dimen name="spacing_xs">8dp</dimen>
+    <dimen name="spacing_sm">12dp</dimen>
+    <dimen name="spacing_md">16dp</dimen>
+    <dimen name="spacing_lg">24dp</dimen>
+    <dimen name="spacing_xl">32dp</dimen>
+
+    <!-- Komponen bersama -->
+    <dimen name="screen_padding">@dimen/spacing_md</dimen>
+    <dimen name="card_padding">@dimen/spacing_md</dimen>
+    <dimen name="form_field_gap">@dimen/spacing_md</dimen>
+    <dimen name="field_height">56dp</dimen>
+    <dimen name="field_min_height">@dimen/field_height</dimen>
+    <dimen name="button_height">50dp</dimen>
+    <dimen name="corner_radius">12dp</dimen>
+    <dimen name="corner_radius_large">16dp</dimen>
+    <dimen name="corner_radius_xl">28dp</dimen>
+    <dimen name="card_elevation">6dp</dimen>
+    <dimen name="icon_size">24dp</dimen>
+    <dimen name="icon_size_large">32dp</dimen>
+    <dimen name="fab_size">56dp</dimen>
+
+    <!-- Komponen khusus -->
+    <dimen name="logo_size">72dp</dimen>
+    <dimen name="avatar_size">48dp</dimen>
+    <dimen name="avatar_size_large">72dp</dimen>
+    <dimen name="header_height">280dp</dimen>
+    <dimen name="menu_card_height">168dp</dimen>
+    <dimen name="warga_card_height">96dp</dimen>
+    <dimen name="navbar_height">64dp</dimen>
+    <dimen name="navbar_icon_size">24dp</dimen>
+    <dimen name="beranda_header_height">168dp</dimen>
+    <dimen name="beranda_focus_height">132dp</dimen>
+    <dimen name="menu_row_height">76dp</dimen>
+    <dimen name="accent_bar_width">6dp</dimen>
+    <dimen name="hero_height">150dp</dimen>
+    <dimen name="profile_overlap">56dp</dimen>
+    <dimen name="menu_grid_height">104dp</dimen>
+    <dimen name="news_card_height">132dp</dimen>
+</resources>
