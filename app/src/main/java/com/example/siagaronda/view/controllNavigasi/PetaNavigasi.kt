@@ -2,6 +2,10 @@ package com.example.siagaronda.view.controllNavigasi
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.HowToReg
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,6 +30,7 @@ import com.example.siagaronda.repositori.Session
 import com.example.siagaronda.view.BerandaScreen
 import com.example.siagaronda.view.LoginScreen
 import com.example.siagaronda.view.ProfilScreen
+import com.example.siagaronda.view.SegeraHadirScreen
 import com.example.siagaronda.view.WargaDetailScreen
 import com.example.siagaronda.view.WargaFormScreen
 import com.example.siagaronda.view.WargaListScreen
@@ -33,6 +38,9 @@ import com.example.siagaronda.view.WargaListScreen
 object Routes {
     const val LOGIN = "login"
     const val BERANDA = "beranda"
+    const val JADWAL = "jadwal"
+    const val KEHADIRAN = "kehadiran"
+    const val CATATAN = "catatan"
     const val PROFIL = "profil"
     const val WARGA_LIST = "warga/list"
     const val WARGA_DETAIL = "warga/detail/{id}"
@@ -109,6 +117,26 @@ fun AppNavHost(container: AppContainer) {
         }
     }
 
+    val isKetuaNow =
+        (sessionUiState as? SessionUiState.LoggedIn)?.session?.role == Roles.KETUA_RT
+
+    // Navigasi tab bawah: Beranda selalu di dasar back stack, tab lain singleTop.
+    // Indeks 2 menyesuaikan peran: Ketua RT ke Warga, warga ke Kehadiran.
+    val navigateTab: (Int) -> Unit = { index ->
+        val route = when (index) {
+            1 -> Routes.JADWAL
+            2 -> if (isKetuaNow) Routes.WARGA_LIST else Routes.KEHADIRAN
+            3 -> Routes.CATATAN
+            4 -> Routes.PROFIL
+            else -> Routes.BERANDA
+        }
+        navController.navigate(route) {
+            popUpTo(Routes.BERANDA) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
     NavHost(navController = navController, startDestination = start) {
         composable(Routes.LOGIN) {
             LoginScreen(
@@ -123,34 +151,43 @@ fun AppNavHost(container: AppContainer) {
         composable(Routes.BERANDA) {
             BerandaScreen(
                 container = container,
-                onOpenWarga = {
-                    navController.navigate(Routes.WARGA_LIST) {
-                        popUpTo(Routes.BERANDA) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                },
-                onOpenProfil = {
-                    navController.navigate(Routes.PROFIL)
-                }
+                onNavigateTab = navigateTab
+            )
+        }
+        composable(Routes.JADWAL) {
+            SegeraHadirScreen(
+                titleRes = R.string.menu_jadwal_title,
+                bodyRes = R.string.segera_body,
+                icon = Icons.Filled.CalendarMonth,
+                selectedTab = 1,
+                isKetua = isKetuaNow,
+                onNavigateTab = navigateTab
+            )
+        }
+        composable(Routes.KEHADIRAN) {
+            SegeraHadirScreen(
+                titleRes = R.string.menu_kehadiran_title,
+                bodyRes = R.string.segera_body,
+                icon = Icons.Filled.HowToReg,
+                selectedTab = 2,
+                isKetua = isKetuaNow,
+                onNavigateTab = navigateTab
+            )
+        }
+        composable(Routes.CATATAN) {
+            SegeraHadirScreen(
+                titleRes = R.string.menu_catatan_title,
+                bodyRes = R.string.segera_body,
+                icon = Icons.Filled.Description,
+                selectedTab = 3,
+                isKetua = isKetuaNow,
+                onNavigateTab = navigateTab
             )
         }
         composable(Routes.PROFIL) {
             ProfilScreen(
                 container = container,
-                onBack = {
-                    navController.popBackStack(Routes.BERANDA, false)
-                },
-                onOpenWarga = {
-                    navController.navigate(Routes.WARGA_LIST) {
-                        popUpTo(Routes.BERANDA) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                },
-                onLogoutRequested = {
-                    navController.popBackStack(Routes.BERANDA, false)
-                }
+                onNavigateTab = navigateTab
             )
         }
         composable(Routes.WARGA_LIST) {
@@ -162,7 +199,9 @@ fun AppNavHost(container: AppContainer) {
                 },
                 onAdd = {
                     navController.navigate(Routes.WARGA_ADD)
-                }
+                },
+                isKetua = isKetuaNow,
+                onNavigateTab = navigateTab
             )
         }
         composable(
