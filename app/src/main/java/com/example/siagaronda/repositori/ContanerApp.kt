@@ -3,8 +3,13 @@ package com.example.siagaronda.repositori
 import android.content.Context
 import com.example.siagaronda.BuildConfig
 import com.example.siagaronda.modeldata.AuthApi
+import com.example.siagaronda.modeldata.CatatanApi
+import com.example.siagaronda.modeldata.JadwalApi
+import com.example.siagaronda.modeldata.KehadiranApi
+import com.example.siagaronda.modeldata.TukarApi
 import com.example.siagaronda.modeldata.WargaApi
 import com.example.siagaronda.repositori.AuthRepository
+import com.example.siagaronda.repositori.DashboardRepository
 import com.example.siagaronda.repositori.WargaRepository
 import com.example.siagaronda.repositori.BearerInterceptor
 import com.example.siagaronda.repositori.TokenAuthenticator
@@ -34,6 +39,18 @@ class AppContainer(context: Context) {
     val wargaApi: WargaApi by lazy { apiService(WargaApi::class.java) }
 
     val wargaRepository: WargaRepository by lazy { WargaRepository(wargaApi) }
+
+    val jadwalApi: JadwalApi by lazy { apiService(JadwalApi::class.java) }
+
+    val kehadiranApi: KehadiranApi by lazy { apiService(KehadiranApi::class.java) }
+
+    val tukarApi: TukarApi by lazy { apiService(TukarApi::class.java) }
+
+    val catatanApi: CatatanApi by lazy { apiService(CatatanApi::class.java) }
+
+    val dashboardRepository: DashboardRepository by lazy {
+        DashboardRepository(jadwalApi, kehadiranApi, tukarApi, catatanApi, wargaApi)
+    }
 
     private val apiClient: OkHttpClient by lazy {
         okHttpClient(
