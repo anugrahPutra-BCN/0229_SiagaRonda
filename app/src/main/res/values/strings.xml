@@ -1,11 +1,13 @@
 <resources>
     <string name="app_name">SiagaRonda</string>
+    <string name="app_name_first">Siaga</string>
+    <string name="app_name_second">Ronda</string>
 
     <!-- Autentikasi -->
     <string name="login_title">Masuk ke SiagaRonda</string>
-    <string name="login_subtitle">Gunakan akun yang diberikan Ketua RT</string>
-    <string name="username_label">Username</string>
-    <string name="password_label">Kata Sandi</string>
+    <string name="login_subtitle">Masuk untuk melanjutkan ke dashboard ronda Anda.</string>
+    <string name="username_label">Nama pengguna</string>
+    <string name="password_label">Kata sandi</string>
     <string name="login_button">Masuk</string>
     <string name="logout_button">Keluar</string>
     <string name="logout_dialog_title">Keluar dari aplikasi?</string>
@@ -71,7 +73,7 @@
 
     <!-- Manajemen Warga -->
     <string name="warga_title">Manajemen Warga</string>
-    <string name="warga_search_hint">Cari nama, username, nomor HP, atau alamat…</string>
+    <string name="warga_search_hint">Cari warga…</string>
     <string name="warga_search_clear">Hapus pencarian</string>
     <string name="warga_add">Tambah Warga</string>
     <string name="warga_edit">Ubah Warga</string>
@@ -107,4 +109,101 @@
     <string name="cd_logo">Logo SiagaRonda</string>
     <string name="cd_logout">Keluar</string>
     <string name="cd_menu_warga">Manajemen Warga</string>
+
+    <!-- Navigasi utama (5 tab, menyesuaikan peran) -->
+    <string name="nav_jadwal">Jadwal</string>
+    <string name="nav_kehadiran">Kehadiran</string>
+    <string name="nav_warga">Warga</string>
+    <string name="nav_catatan">Catatan</string>
+    <string name="nav_cd_jadwal">Buka jadwal ronda</string>
+    <string name="nav_cd_kehadiran">Buka kehadiran</string>
+    <string name="nav_cd_catatan">Buka catatan kejadian</string>
+
+    <!-- Login (hero siluet) -->
+    <string name="login_heading">Selamat datang kembali</string>
+
+    <!-- Dashboard Beranda -->
+    <string name="beranda_brand_subtitle_warga">Ronda Lingkungan</string>
+    <string name="beranda_brand_subtitle_ketua">Dashboard Ketua RT</string>
+    <string name="beranda_hello_kicker">SELAMAT MALAM</string>
+    <string name="beranda_hello_warga">Giliran Anda malam ini</string>
+    <string name="beranda_hello_ketua">Pos malam ini</string>
+    <string name="dashboard_profile_subtitle">@%1$s · %2$s</string>
+    <string name="dashboard_hero_title_warga">Giliran Anda akan tampil di sini</string>
+    <string name="dashboard_hero_title_ketua">Jadwal pos akan tampil di sini</string>
+    <string name="dashboard_hero_body_warga">Jadwal piket dan pencatatan kehadiran akan muncul di tab Jadwal setelah modulnya selesai.</string>
+    <string name="dashboard_hero_body_ketua">Pembuatan dan pengelolaan jadwal dilakukan dari tab Jadwal setelah modulnya selesai.</string>
+    <string name="dashboard_open_jadwal">Buka tab Jadwal</string>
+    <string name="dashboard_catatan_title">Catatan Terbaru</string>
+    <string name="dashboard_catatan_kicker">CATATAN TERBARU</string>
+    <string name="dashboard_catatan_body">Catatan kejadian semua warga akan langsung muncul di sini.</string>
+    <string name="dashboard_summary_title">Ringkasan Akun</string>
+    <string name="dashboard_summary_session">Status sesi</string>
+    <string name="dashboard_summary_warga_ketua">Aktif · dari tab Warga</string>
+    <string name="dashboard_quick_profil_subtitle">Lihat profil Anda</string>
+
+    <!-- Halaman fitur yang sedang dibangun -->
+    <string name="segera_body">Fitur ini sedang dibangun sesuai jadwal pengembangan. Silakan kembali setelah modulnya selesai.</string>
+    <string name="segera_back_to_beranda">Kembali ke Beranda</string>
+
+    <!-- Dashboard Beranda dengan data asli -->
+    <string name="format_dua_bagian">%1$s · %2$s</string>
+    <string name="jadwal_status_terjadwal">Terjadwal</string>
+    <string name="jadwal_status_selesai">Selesai</string>
+    <string name="jadwal_status_dibatalkan">Dibatalkan</string>
+    <string name="jadwal_shift_1">Shift 1</string>
+    <string name="jadwal_shift_2">Shift 2</string>
+    <string name="dashboard_label_tonight">MALAM INI</string>
+    <string name="dashboard_label_next">TUGAS TERDEKAT</string>
+    <string name="dashboard_hero_participants">Bersama %1$d warga</string>
+    <string name="dashboard_hero_status_recorded">Kehadiran tercatat: %1$s · %2$s</string>
+    <string name="dashboard_hero_status_waiting">Kehadiran dicatatkan oleh Ketua RT di pos.</string>
+    <string name="status_kehadiran_hadir">Hadir</string>
+    <string name="status_kehadiran_izin_sakit">Izin / sakit</string>
+    <string name="status_kehadiran_tidak_hadir">Tidak Hadir</string>
+    <string name="dashboard_ketua_hero_title">%1$d warga bertugas</string>
+    <string name="dashboard_ketua_hero_recorded">%1$d dari %2$d tercatat</string>
+    <string name="dashboard_ketua_hero_waiting">Belum ada kehadiran tercatat.</string>
+    <string name="dashboard_pantau_kehadiran">Pantau Kehadiran</string>
+    <string name="dashboard_detail_jadwal">Detail jadwal</string>
+    <string name="dashboard_tukar_title">Perlu keputusanmu</string>
+    <string name="dashboard_tukar_count">%1$d pengajuan</string>
+    <string name="dashboard_tukar_meta">%1$s mengajukan tukar giliran</string>
+    <string name="dashboard_tukar_reason">“%1$s”</string>
+    <string name="dashboard_tukar_tinjau">Tinjau</string>
+    <string name="dashboard_unrecorded_title">Belum tercatat</string>
+    <string name="dashboard_unrecorded_count">%1$d warga</string>
+    <string name="dashboard_lihat">Lihat</string>
+    <string name="dashboard_month_warga">Kehadiran Anda Bulan Ini</string>
+    <string name="dashboard_month_ketua">Kehadiran Pos · Bulan Ini</string>
+    <string name="dashboard_month_sub_warga">%1$d%% selesai dari %2$d tugas</string>
+    <string name="dashboard_month_sub_ketua">%1$d%% hadir dari %2$d penugasan</string>
+    <string name="dashboard_riwayat">Riwayat</string>
+    <string name="dashboard_next_title">Jadwal Berikutnya</string>
+    <string name="dashboard_tukar_line">%1$s · %2$s · %3$s</string>
+    <string name="dashboard_all_jadwal">Semua jadwal</string>
+    <string name="dashboard_empty_jadwal_title">Belum ada jadwal</string>
+    <string name="dashboard_empty_jadwal_body">Jadwal ronda akan muncul di sini setelah dibuat oleh Ketua RT.</string>
+    <string name="dashboard_catatan_today_time">Hari ini · pukul %1$s</string>
+    <string name="dashboard_participants_short">%1$s, %2$s +%3$d lainnya</string>
+    <string name="catatan_baru_tag">Baru</string>
+    <string name="format_total_tugas"> / %1$d</string>
+    <string name="format_separator_names"> · </string>
+
+    <!-- Manajemen Warga (tampilan baru) -->
+    <string name="warga_header_subtitle">Kelola akun warga RT</string>
+    <string name="warga_filter_nonaktif">Tampilkan warga nonaktif</string>
+    <string name="warga_section_data">Data Warga</string>
+    <string name="warga_section_sandi">Kata Sandi</string>
+    <string name="warga_section_kontak">Kontak</string>
+    <string name="field_password_confirm">Konfirmasi kata sandi</string>
+    <string name="field_status">Status</string>
+    <string name="warga_form_subtitle">Lengkapi data warga dengan benar.</string>
+    <string name="warga_result_count">%1$d warga</string>
+    <string name="warga_search_result_count">Hasil pencarian: %1$d warga</string>
+    <string name="warga_filter_show_on">Nonaktif: Tampil</string>
+    <string name="warga_filter_show_off">Nonaktif: Sembunyi</string>
+    <string name="dashboard_warga_summary_title">Ringkasan Warga</string>
+    <string name="dashboard_warga_total_label">Total</string>
+    <string name="dashboard_kelola_warga">Kelola warga</string>
 </resources>
