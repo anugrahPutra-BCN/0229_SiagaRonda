@@ -28,10 +28,10 @@
     <dimen name="avatar_size_large">72dp</dimen>
     <dimen name="header_height">280dp</dimen>
     <dimen name="menu_card_height">168dp</dimen>
-    <dimen name="warga_card_height">96dp</dimen>
+    <dimen name="warga_card_height">88dp</dimen>
     <dimen name="navbar_height">64dp</dimen>
     <dimen name="navbar_icon_size">24dp</dimen>
-    <dimen name="beranda_header_height">168dp</dimen>
+    <dimen name="beranda_header_height">192dp</dimen>
     <dimen name="beranda_focus_height">132dp</dimen>
     <dimen name="menu_row_height">76dp</dimen>
     <dimen name="accent_bar_width">6dp</dimen>
@@ -39,4 +39,14 @@
     <dimen name="profile_overlap">56dp</dimen>
     <dimen name="menu_grid_height">104dp</dimen>
     <dimen name="news_card_height">132dp</dimen>
+
+    <!-- Desain ulang: hero siluet, logo gazebo, dashboard -->
+    <dimen name="logo_mark_size">40dp</dimen>
+    <dimen name="logo_hero_size">48dp</dimen>
+    <dimen name="login_hero_height">300dp</dimen>
+    <dimen name="header_siluet_height">96dp</dimen>
+    <dimen name="profile_overlap_sm">24dp</dimen>
+    <dimen name="dashboard_icon_box">40dp</dimen>
+    <dimen name="warga_header_height">128dp</dimen>
+    <dimen name="state_area_height">320dp</dimen>
 </resources>
