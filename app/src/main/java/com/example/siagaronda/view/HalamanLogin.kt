@@ -1,6 +1,8 @@
 package com.example.siagaronda.view
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -11,7 +13,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -19,7 +20,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
@@ -38,14 +38,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.siagaronda.viewmodel.LoginViewModel
@@ -69,56 +74,63 @@ fun LoginScreen(
             .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Header brand — hijau hutan solid, tanpa gradien.
+        // Hero siluet kampung malam dengan logo gazebo di tengah.
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(dimensionResource(R.dimen.header_height))
-                .clip(
-                    RoundedCornerShape(
-                        bottomStart = dimensionResource(R.dimen.corner_radius_xl),
-                        bottomEnd = dimensionResource(R.dimen.corner_radius_xl)
-                    )
-                )
-                .background(MaterialTheme.colorScheme.primary),
-            contentAlignment = Alignment.Center
+                .height(dimensionResource(R.dimen.login_hero_height))
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(
-                    modifier = Modifier
-                        .size(dimensionResource(R.dimen.logo_size))
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surface),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Shield,
-                        contentDescription = stringResource(R.string.cd_logo),
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(dimensionResource(R.dimen.icon_size_large))
-                    )
-                }
-                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_sm)))
+            Image(
+                painter = painterResource(R.drawable.bg_siluet_login),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                alignment = Alignment.TopCenter,
+                modifier = Modifier.fillMaxSize()
+            )
+            Column(
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .padding(
+                        start = dimensionResource(R.dimen.spacing_lg),
+                        end = dimensionResource(R.dimen.spacing_lg),
+                        bottom = dimensionResource(R.dimen.spacing_lg)
+                    ),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.ic_logo_gazebo_light),
+                    contentDescription = stringResource(R.string.cd_logo),
+                    modifier = Modifier.size(dimensionResource(R.dimen.logo_hero_size))
+                )
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_xs)))
+                val appNameFirst = stringResource(R.string.app_name_first)
+                val appNameSecond = stringResource(R.string.app_name_second)
                 Text(
-                    text = stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.headlineLarge,
-                    color = MaterialTheme.colorScheme.onPrimary
+                    text = buildAnnotatedString {
+                        append(appNameFirst)
+                        withStyle(SpanStyle(color = MaterialTheme.colorScheme.primary)) {
+                            append(appNameSecond)
+                        }
+                    },
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.inverseOnSurface
                 )
                 Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_xxs)))
                 Text(
                     text = stringResource(R.string.login_subtitle),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onPrimary
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.inverseOnSurface,
+                    textAlign = TextAlign.Center
                 )
             }
         }
 
-        // Kartu form melayang di atas header
+        // Kartu form melayang di atas hero siluet
         Card(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = dimensionResource(R.dimen.screen_padding))
-                .offset(y = -dimensionResource(R.dimen.spacing_xl)),
+                .offset(y = -dimensionResource(R.dimen.spacing_lg)),
             shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius_large)),
             elevation = CardDefaults.cardElevation(
                 defaultElevation = dimensionResource(R.dimen.card_elevation)
@@ -126,12 +138,12 @@ fun LoginScreen(
         ) {
             Column(
                 modifier = Modifier.padding(dimensionResource(R.dimen.spacing_lg)),
-                verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(
+                verticalArrangement = Arrangement.spacedBy(
                     dimensionResource(R.dimen.form_field_gap)
                 )
             ) {
                 Text(
-                    text = stringResource(R.string.login_title),
+                    text = stringResource(R.string.login_heading),
                     style = MaterialTheme.typography.titleLarge
                 )
 
@@ -228,7 +240,7 @@ fun LoginScreen(
                             color = MaterialTheme.colorScheme.onPrimary
                         )
                     } else {
-                        Text(stringResource(R.string.login_button))
+                        Text(stringResource(R.string.login_title))
                     }
                 }
             }
