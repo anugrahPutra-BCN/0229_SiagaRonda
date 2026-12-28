@@ -78,7 +78,7 @@ fun WargaListScreen(
     Scaffold(
         bottomBar = {
             bottomBar(
-                selectedTab = 2,
+                selectedTab = 5,
                 isKetua = isKetua,
                 onNavigateTab = onNavigateTab
             )
