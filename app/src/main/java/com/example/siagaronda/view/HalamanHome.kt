@@ -1202,16 +1202,6 @@ private fun participantsShort(names: List<String>): String {
 }
 
 @Composable
-private fun statusJadwalLabel(status: String): String {
-    return when (status) {
-        KonstantaStatus.JADWAL_TERJADWAL -> stringResource(R.string.jadwal_status_terjadwal)
-        KonstantaStatus.JADWAL_SELESAI -> stringResource(R.string.jadwal_status_selesai)
-        KonstantaStatus.JADWAL_DIBATALKAN -> stringResource(R.string.jadwal_status_dibatalkan)
-        else -> status
-    }
-}
-
-@Composable
 private fun shiftLabelOf(shift: String?): String {
     return when (shift) {
         KonstantaStatus.SHIFT_1 -> stringResource(R.string.jadwal_shift_1)
