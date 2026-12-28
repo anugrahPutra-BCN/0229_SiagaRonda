@@ -206,4 +206,43 @@
     <string name="dashboard_warga_summary_title">Ringkasan Warga</string>
     <string name="dashboard_warga_total_label">Total</string>
     <string name="dashboard_kelola_warga">Kelola warga</string>
+
+    <!-- Jadwal Ronda -->
+    <string name="jadwal_header_subtitle_ketua">Kelola jadwal seluruh warga</string>
+    <string name="jadwal_header_subtitle_warga">Jadwal ronda Anda</string>
+    <string name="jadwal_search_hint">Cari pos, nama, atau username…</string>
+    <string name="jadwal_search_clear">Hapus pencarian jadwal</string>
+    <string name="jadwal_result_count">%1$d jadwal</string>
+    <string name="jadwal_search_result_count">Hasil pencarian: %1$d jadwal</string>
+    <string name="jadwal_empty">Belum ada jadwal ronda.</string>
+    <string name="jadwal_not_found">Jadwal tidak ditemukan.</string>
+    <string name="jadwal_add">Tambah Jadwal</string>
+    <string name="jadwal_edit">Ubah Jadwal</string>
+    <string name="jadwal_detail_title">Detail Jadwal</string>
+    <string name="jadwal_section_info">Informasi Jadwal</string>
+    <string name="jadwal_section_peserta">Peserta (%1$d)</string>
+    <string name="jadwal_section_form">Detail Penugasan</string>
+    <string name="jadwal_form_subtitle">Lengkapi jadwal dengan benar.</string>
+    <string name="field_tanggal">Tanggal</string>
+    <string name="field_shift">Shift</string>
+    <string name="field_pos">Pos ronda</string>
+    <string name="field_peserta">Peserta</string>
+    <string name="jadwal_participant_count">%1$d warga bertugas</string>
+    <string name="jadwal_created">Jadwal berhasil ditambahkan.</string>
+    <string name="jadwal_updated">Jadwal berhasil diperbarui.</string>
+    <string name="jadwal_deleted">Jadwal berhasil dihapus.</string>
+    <string name="jadwal_delete_title">Hapus jadwal?</string>
+    <string name="jadwal_delete_message">Jadwal pada %1$s akan dihapus beserta kehadiran dan tukar giliran terkait.</string>
+    <string name="error_tanggal_empty">Tanggal wajib diisi</string>
+    <string name="error_tanggal_format">Format tanggal harus YYYY-MM-DD</string>
+    <string name="error_tanggal_lampau">Tanggal jadwal tidak boleh sebelum hari ini</string>
+    <string name="error_shift_empty">Shift wajib dipilih</string>
+    <string name="error_pos_empty">Pos ronda wajib diisi</string>
+    <string name="error_peserta_empty">Minimal satu warga harus ditugaskan</string>
+    <string name="cd_edit_jadwal">Ubah jadwal %1$s</string>
+    <string name="cd_delete_jadwal">Hapus jadwal %1$s</string>
+    <string name="jadwal_shift_1_jam">Shift 1 · 21.00–24.00</string>
+    <string name="jadwal_shift_2_jam">Shift 2 · 00.00–03.00</string>
+    <string name="jadwal_tanggal_pick">Pilih tanggal</string>
+    <string name="button_ok">OK</string>
 </resources>
