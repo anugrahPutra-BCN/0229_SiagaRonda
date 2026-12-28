@@ -10,6 +10,7 @@ import com.example.siagaronda.modeldata.TukarApi
 import com.example.siagaronda.modeldata.WargaApi
 import com.example.siagaronda.repositori.AuthRepository
 import com.example.siagaronda.repositori.DashboardRepository
+import com.example.siagaronda.repositori.JadwalRepository
 import com.example.siagaronda.repositori.WargaRepository
 import com.example.siagaronda.repositori.BearerInterceptor
 import com.example.siagaronda.repositori.TokenAuthenticator
@@ -41,6 +42,8 @@ class AppContainer(context: Context) {
     val wargaRepository: WargaRepository by lazy { WargaRepository(wargaApi) }
 
     val jadwalApi: JadwalApi by lazy { apiService(JadwalApi::class.java) }
+
+    val jadwalRepository: JadwalRepository by lazy { JadwalRepository(jadwalApi) }
 
     val kehadiranApi: KehadiranApi by lazy { apiService(KehadiranApi::class.java) }
 
