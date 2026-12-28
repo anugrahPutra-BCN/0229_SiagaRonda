@@ -121,13 +121,15 @@ fun AppNavHost(container: AppContainer) {
         (sessionUiState as? SessionUiState.LoggedIn)?.session?.role == Roles.KETUA_RT
 
     // Navigasi tab bawah: Beranda selalu di dasar back stack, tab lain singleTop.
-    // Indeks 2 menyesuaikan peran: Ketua RT ke Warga, warga ke Kehadiran.
+    // Id semantik tab sesuai BottomBar: 1 = Jadwal, 2 = Kehadiran, 3 = Catatan,
+    // 4 = Profil, 5 = Warga (hanya dirender untuk Ketua RT).
     val navigateTab: (Int) -> Unit = { index ->
         val route = when (index) {
             1 -> Routes.JADWAL
-            2 -> if (isKetuaNow) Routes.WARGA_LIST else Routes.KEHADIRAN
+            2 -> Routes.KEHADIRAN
             3 -> Routes.CATATAN
             4 -> Routes.PROFIL
+            5 -> Routes.WARGA_LIST
             else -> Routes.BERANDA
         }
         navController.navigate(route) {
