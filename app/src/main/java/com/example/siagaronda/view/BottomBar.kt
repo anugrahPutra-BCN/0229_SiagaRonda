@@ -17,14 +17,26 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import com.example.siagaronda.R
 
+/** Satu tujuan navbar: ikon, label, dan id semantik tabnya. */
+private data class NavDestination(
+    val tab: Int,
+    val icon: ImageVector,
+    val labelRes: Int,
+    val contentDescriptionRes: Int
+)
+
 /**
- * Navbar bawah utama aplikasi (NavigationBar Material 3, lima tujuan).
- * Tab tengah menyesuaikan peran: Ketua RT melihat Warga, warga melihat Kehadiran.
- * selectedTab: 0 = Beranda, 1 = Jadwal, 2 = Warga/Kehadiran, 3 = Catatan, 4 = Profil.
+ * Navbar bawah utama aplikasi (NavigationBar Material 3).
+ * Urutan untuk Ketua RT: Beranda, Warga, Jadwal, Kehadiran, Catatan, Profil.
+ * Urutan untuk Warga: Beranda, Jadwal, Kehadiran, Catatan, Profil
+ * (Manajemen Warga hanya untuk Ketua RT).
+ * Id semantik tab: 0 = Beranda, 5 = Warga, 1 = Jadwal,
+ * 2 = Kehadiran, 3 = Catatan, 4 = Profil.
  */
 @Composable
 fun bottomBar(
@@ -41,86 +53,78 @@ fun bottomBar(
         unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
     )
 
+    val destinations = buildList {
+        add(
+            NavDestination(
+                tab = 0,
+                icon = Icons.Filled.Home,
+                labelRes = R.string.nav_beranda,
+                contentDescriptionRes = R.string.nav_cd_beranda
+            )
+        )
+        if (isKetua) {
+            add(
+                NavDestination(
+                    tab = 5,
+                    icon = Icons.Filled.Groups,
+                    labelRes = R.string.nav_warga,
+                    contentDescriptionRes = R.string.nav_cd_warga
+                )
+            )
+        }
+        add(
+            NavDestination(
+                tab = 1,
+                icon = Icons.Filled.CalendarMonth,
+                labelRes = R.string.nav_jadwal,
+                contentDescriptionRes = R.string.nav_cd_jadwal
+            )
+        )
+        add(
+            NavDestination(
+                tab = 2,
+                icon = Icons.Filled.HowToReg,
+                labelRes = R.string.nav_kehadiran,
+                contentDescriptionRes = R.string.nav_cd_kehadiran
+            )
+        )
+        add(
+            NavDestination(
+                tab = 3,
+                icon = Icons.Filled.Description,
+                labelRes = R.string.nav_catatan,
+                contentDescriptionRes = R.string.nav_cd_catatan
+            )
+        )
+        add(
+            NavDestination(
+                tab = 4,
+                icon = Icons.Filled.Person,
+                labelRes = R.string.nav_profil,
+                contentDescriptionRes = R.string.nav_cd_profil
+            )
+        )
+    }
+
     NavigationBar(
         modifier = modifier.fillMaxWidth(),
         containerColor = MaterialTheme.colorScheme.surface,
         contentColor = MaterialTheme.colorScheme.onSurface,
         tonalElevation = dimensionResource(R.dimen.card_elevation)
     ) {
-        NavigationBarItem(
-            selected = selectedTab == 0,
-            onClick = { onNavigateTab(0) },
-            icon = {
-                Icon(
-                    imageVector = Icons.Filled.Home,
-                    contentDescription = stringResource(R.string.nav_cd_beranda)
-                )
-            },
-            label = { Text(text = stringResource(R.string.nav_beranda)) },
-            colors = itemColors
-        )
-        NavigationBarItem(
-            selected = selectedTab == 1,
-            onClick = { onNavigateTab(1) },
-            icon = {
-                Icon(
-                    imageVector = Icons.Filled.CalendarMonth,
-                    contentDescription = stringResource(R.string.nav_cd_jadwal)
-                )
-            },
-            label = { Text(text = stringResource(R.string.nav_jadwal)) },
-            colors = itemColors
-        )
-        if (isKetua) {
+        destinations.forEach { destination ->
             NavigationBarItem(
-                selected = selectedTab == 2,
-                onClick = { onNavigateTab(2) },
+                selected = selectedTab == destination.tab,
+                onClick = { onNavigateTab(destination.tab) },
                 icon = {
                     Icon(
-                        imageVector = Icons.Filled.Groups,
-                        contentDescription = stringResource(R.string.nav_cd_warga)
+                        imageVector = destination.icon,
+                        contentDescription = stringResource(destination.contentDescriptionRes)
                     )
                 },
-                label = { Text(text = stringResource(R.string.nav_warga)) },
-                colors = itemColors
-            )
-        } else {
-            NavigationBarItem(
-                selected = selectedTab == 2,
-                onClick = { onNavigateTab(2) },
-                icon = {
-                    Icon(
-                        imageVector = Icons.Filled.HowToReg,
-                        contentDescription = stringResource(R.string.nav_cd_kehadiran)
-                    )
-                },
-                label = { Text(text = stringResource(R.string.nav_kehadiran)) },
+                label = { Text(text = stringResource(destination.labelRes)) },
                 colors = itemColors
             )
         }
-        NavigationBarItem(
-            selected = selectedTab == 3,
-            onClick = { onNavigateTab(3) },
-            icon = {
-                Icon(
-                    imageVector = Icons.Filled.Description,
-                    contentDescription = stringResource(R.string.nav_cd_catatan)
-                )
-            },
-            label = { Text(text = stringResource(R.string.nav_catatan)) },
-            colors = itemColors
-        )
-        NavigationBarItem(
-            selected = selectedTab == 4,
-            onClick = { onNavigateTab(4) },
-            icon = {
-                Icon(
-                    imageVector = Icons.Filled.Person,
-                    contentDescription = stringResource(R.string.nav_cd_profil)
-                )
-            },
-            label = { Text(text = stringResource(R.string.nav_profil)) },
-            colors = itemColors
-        )
     }
 }
