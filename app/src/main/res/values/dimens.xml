@@ -49,4 +49,6 @@
     <dimen name="dashboard_icon_box">40dp</dimen>
     <dimen name="warga_header_height">128dp</dimen>
     <dimen name="state_area_height">320dp</dimen>
+    <dimen name="jadwal_card_height">104dp</dimen>
+    <dimen name="jadwal_date_box_size">60dp</dimen>
 </resources>
