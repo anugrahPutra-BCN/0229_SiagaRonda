@@ -306,7 +306,7 @@ fun BerandaScreen(
                         total = dashboard.wargaList.size,
                         aktif = aktifCount,
                         nonaktif = dashboard.wargaList.size - aktifCount,
-                        onOpenWarga = { onNavigateTab(2) }
+                        onOpenWarga = { onNavigateTab(5) }
                     )
                 }
 
