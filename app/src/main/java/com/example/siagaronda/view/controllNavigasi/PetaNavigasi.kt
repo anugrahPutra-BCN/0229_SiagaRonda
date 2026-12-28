@@ -30,6 +30,9 @@ import com.example.siagaronda.repositori.Session
 import com.example.siagaronda.view.BerandaScreen
 import com.example.siagaronda.view.LoginScreen
 import com.example.siagaronda.view.ProfilScreen
+import com.example.siagaronda.view.JadwalDetailScreen
+import com.example.siagaronda.view.JadwalFormScreen
+import com.example.siagaronda.view.JadwalListScreen
 import com.example.siagaronda.view.SegeraHadirScreen
 import com.example.siagaronda.view.WargaDetailScreen
 import com.example.siagaronda.view.WargaFormScreen
@@ -46,9 +49,14 @@ object Routes {
     const val WARGA_DETAIL = "warga/detail/{id}"
     const val WARGA_ADD = "warga/add"
     const val WARGA_EDIT = "warga/edit/{id}"
+    const val JADWAL_DETAIL = "jadwal/detail/{id}"
+    const val JADWAL_ADD = "jadwal/add"
+    const val JADWAL_EDIT = "jadwal/edit/{id}"
 
     fun wargaDetail(id: Long) = "warga/detail/$id"
     fun wargaEdit(id: Long) = "warga/edit/$id"
+    fun jadwalDetail(id: Long) = "jadwal/detail/$id"
+    fun jadwalEdit(id: Long) = "jadwal/edit/$id"
 }
 
 private sealed interface SessionUiState {
@@ -157,14 +165,64 @@ fun AppNavHost(container: AppContainer) {
             )
         }
         composable(Routes.JADWAL) {
-            SegeraHadirScreen(
-                titleRes = R.string.menu_jadwal_title,
-                bodyRes = R.string.segera_body,
-                icon = Icons.Filled.CalendarMonth,
-                selectedTab = 1,
+            JadwalListScreen(
+                container = container,
                 isKetua = isKetuaNow,
-                onNavigateTab = navigateTab
+                onBack = { navController.popBackStack() },
+                onNavigateTab = navigateTab,
+                onOpenDetail = { id ->
+                    navController.navigate(Routes.jadwalDetail(id))
+                },
+                onAdd = {
+                    navController.navigate(Routes.JADWAL_ADD)
+                }
             )
+        }
+        composable(
+            route = Routes.JADWAL_DETAIL,
+            arguments = listOf(navArgument("id") { type = NavType.LongType })
+        ) { entry ->
+            val jadwalId = entry.arguments?.getLong("id") ?: 0L
+            JadwalDetailScreen(
+                container = container,
+                jadwalId = jadwalId,
+                isKetua = isKetuaNow,
+                onBack = { navController.popBackStack() },
+                onEdit = { id ->
+                    navController.navigate(Routes.jadwalEdit(id))
+                },
+                onDeleted = {
+                    navController.popBackStack(Routes.JADWAL, false)
+                }
+            )
+        }
+        composable(Routes.JADWAL_ADD) {
+            if (!isKetuaNow) {
+                LaunchedEffect(Unit) { navController.popBackStack() }
+            } else {
+                JadwalFormScreen(
+                    container = container,
+                    jadwalId = null,
+                    onBack = { navController.popBackStack() },
+                    onSaved = { navController.popBackStack() }
+                )
+            }
+        }
+        composable(
+            route = Routes.JADWAL_EDIT,
+            arguments = listOf(navArgument("id") { type = NavType.LongType })
+        ) { entry ->
+            if (!isKetuaNow) {
+                LaunchedEffect(Unit) { navController.popBackStack() }
+            } else {
+                val jadwalId = entry.arguments?.getLong("id") ?: 0L
+                JadwalFormScreen(
+                    container = container,
+                    jadwalId = jadwalId,
+                    onBack = { navController.popBackStack() },
+                    onSaved = { navController.popBackStack() }
+                )
+            }
         }
         composable(Routes.KEHADIRAN) {
             SegeraHadirScreen(
@@ -230,24 +288,32 @@ fun AppNavHost(container: AppContainer) {
             }
         }
         composable(Routes.WARGA_ADD) {
-            WargaFormScreen(
-                container = container,
-                wargaId = null,
-                onBack = { navController.popBackStack() },
-                onSaved = { navController.popBackStack() }
-            )
+            if (!isKetuaNow) {
+                LaunchedEffect(Unit) { navController.popBackStack() }
+            } else {
+                WargaFormScreen(
+                    container = container,
+                    wargaId = null,
+                    onBack = { navController.popBackStack() },
+                    onSaved = { navController.popBackStack() }
+                )
+            }
         }
         composable(
             route = Routes.WARGA_EDIT,
             arguments = listOf(navArgument("id") { type = NavType.LongType })
         ) { entry ->
-            val wargaId = entry.arguments?.getLong("id") ?: 0L
-            WargaFormScreen(
-                container = container,
-                wargaId = wargaId,
-                onBack = { navController.popBackStack() },
-                onSaved = { navController.popBackStack() }
-            )
+            if (!isKetuaNow) {
+                LaunchedEffect(Unit) { navController.popBackStack() }
+            } else {
+                val wargaId = entry.arguments?.getLong("id") ?: 0L
+                WargaFormScreen(
+                    container = container,
+                    wargaId = wargaId,
+                    onBack = { navController.popBackStack() },
+                    onSaved = { navController.popBackStack() }
+                )
+            }
         }
     }
 }
