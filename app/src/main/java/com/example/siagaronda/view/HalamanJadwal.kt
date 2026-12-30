@@ -37,6 +37,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,6 +69,8 @@ fun JadwalListScreen(
 ) {
     val viewModel: JadwalListViewModel = viewModel(factory = JadwalListViewModel.factory(container))
     val state by viewModel.state.collectAsStateWithLifecycle()
+
+    LaunchedEffect(Unit) { viewModel.refresh() }
 
     Scaffold(
         bottomBar = {
@@ -328,14 +331,15 @@ private fun JadwalListRow(
                         modifier = Modifier.weight(1f)
                     )
                     Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_xs)))
+                    val chipColors = statusJadwalChipColors(jadwal.status)
                     Surface(
                         shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius)),
-                        color = MaterialTheme.colorScheme.primaryContainer
+                        color = chipColors.first
                     ) {
                         Text(
                             text = statusJadwalLabel(jadwal.status),
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            color = chipColors.second,
                             modifier = Modifier.padding(
                                 horizontal = dimensionResource(R.dimen.spacing_xs),
                                 vertical = dimensionResource(R.dimen.spacing_xxs)
