@@ -23,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -66,8 +67,10 @@ fun JadwalDetailScreen(
     container: AppContainer,
     jadwalId: Long,
     isKetua: Boolean,
+    currentUserId: Long,
     onBack: () -> Unit,
     onEdit: (Long) -> Unit,
+    onAjukanTukar: (Long) -> Unit,
     onDeleted: () -> Unit
 ) {
     val viewModel: JadwalDetailViewModel =
@@ -211,14 +214,15 @@ fun JadwalDetailScreen(
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
+                                val chipColors = statusJadwalChipColors(jadwal.status)
                                 Surface(
                                     shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius)),
-                                    color = MaterialTheme.colorScheme.primaryContainer
+                                    color = chipColors.first
                                 ) {
                                     Text(
                                         text = statusJadwalLabel(jadwal.status),
                                         style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        color = chipColors.second,
                                         modifier = Modifier.padding(
                                             horizontal = dimensionResource(R.dimen.spacing_sm),
                                             vertical = dimensionResource(R.dimen.spacing_xxs)
@@ -299,6 +303,30 @@ fun JadwalDetailScreen(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.error
                             )
+                        }
+
+                        val isPesertaSendiri = jadwal.peserta.any { peserta ->
+                            peserta.userId == currentUserId
+                        }
+                        val masihBisaDitukar = jadwal.status ==
+                            com.example.siagaronda.modeldata.KonstantaStatus.JADWAL_TERJADWAL &&
+                            (jadwal.tanggal >= java.time.LocalDate.now().toString())
+                        if (!isKetua && isPesertaSendiri && masihBisaDitukar) {
+                            OutlinedButton(
+                                onClick = { onAjukanTukar(jadwal.id) },
+                                shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius)),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(dimensionResource(R.dimen.button_height))
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.SwapHoriz,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(dimensionResource(R.dimen.icon_size))
+                                )
+                                Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_xs)))
+                                Text(stringResource(R.string.tukar_add))
+                            }
                         }
 
                         if (isKetua) {
