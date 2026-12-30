@@ -10,7 +10,8 @@ data class WargaDto(
     val username: String,
     val noHp: String? = null,
     val alamat: String? = null,
-    val role: String,
+    // Daftar dasar untuk Warga (picker calon pengganti) tidak membawa role.
+    val role: String = "",
     val isActive: Boolean = true,
     val createdAt: String? = null,
     val updatedAt: String? = null
