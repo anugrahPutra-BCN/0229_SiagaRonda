@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.siagaronda.R
 import com.example.siagaronda.modeldata.JadwalCreateRequest
+import com.example.siagaronda.modeldata.JadwalDto
 import com.example.siagaronda.modeldata.JadwalUpdateRequest
 import com.example.siagaronda.modeldata.KonstantaStatus
 import com.example.siagaronda.modeldata.WargaDto
@@ -34,6 +35,7 @@ class JadwalFormViewModel(
         val pos: String = "",
         val status: String = KonstantaStatus.JADWAL_TERJADWAL,
         val pesertaIds: Set<Long> = emptySet(),
+        val conflictUserIds: Set<Long> = emptySet(),
         val wargaOptions: List<WargaDto> = emptyList(),
         val isLoadingOptions: Boolean = false,
         val isSaving: Boolean = false,
@@ -49,17 +51,44 @@ class JadwalFormViewModel(
     private val _state = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = _state.asStateFlow()
 
+    private var allJadwals: List<JadwalDto> = emptyList()
+
     private val isEdit: Boolean get() = jadwalId != null
 
     init {
         loadOptionsAndInitial()
     }
 
-    fun onTanggalChange(value: String) =
+    fun onTanggalChange(value: String) {
         _state.update { it.copy(tanggal = value, tanggalErrorRes = null) }
+        refreshConflicts(tanggal = value, shift = _state.value.shift)
+    }
 
-    fun onShiftChange(value: String) =
+    fun onShiftChange(value: String) {
         _state.update { it.copy(shift = value, shiftErrorRes = null) }
+        refreshConflicts(tanggal = _state.value.tanggal, shift = value)
+    }
+
+    /**
+     * FR-JDW-08 dicerminkan di UI: warga yang sudah bertugas pada tanggal +
+     * shift yang sama (jadwal lain) dinonaktifkan agar tidak bisa dipilih,
+     * dan pilihan yang kini bentrok otomatis dilepas. Server tetap menjadi
+     * penegak terakhirnya.
+     */
+    private fun refreshConflicts(tanggal: String, shift: String) {
+        val conflicts = allJadwals
+            .filter { jadwal ->
+                jadwal.tanggal == tanggal.trim() && jadwal.shift == shift && jadwal.id != jadwalId
+            }
+            .flatMap { jadwal -> jadwal.peserta.map { peserta -> peserta.userId } }
+            .toSet()
+        _state.update { current ->
+            current.copy(
+                conflictUserIds = conflicts,
+                pesertaIds = current.pesertaIds - conflicts
+            )
+        }
+    }
 
     fun onPosChange(value: String) =
         _state.update { it.copy(pos = value, posErrorRes = null) }
@@ -68,6 +97,7 @@ class JadwalFormViewModel(
         _state.update { it.copy(status = value) }
 
     fun onPesertaChecked(wargaId: Long, checked: Boolean) {
+        if (checked && wargaId in _state.value.conflictUserIds) return
         _state.update { current ->
             val next = if (checked) {
                 current.pesertaIds + wargaId
@@ -112,6 +142,9 @@ class JadwalFormViewModel(
         }
         if (current.pos.isBlank()) {
             posError = R.string.error_pos_empty
+            valid = false
+        } else if (current.pos.trim().length > MAKS_POS) {
+            posError = R.string.error_pos_max
             valid = false
         }
         if (current.pesertaIds.isEmpty()) {
@@ -185,8 +218,11 @@ class JadwalFormViewModel(
                 } else {
                     null
                 }
-                warga to initial
-            }.onSuccess { (warga, initial) ->
+                val allJadwals = runCatching { jadwalRepository.listJadwal() }
+                    .getOrDefault(emptyList())
+                Triple(warga, initial, allJadwals)
+            }.onSuccess { (warga, initial, jadwals) ->
+                this@JadwalFormViewModel.allJadwals = jadwals
                 _state.update { current ->
                     current.copy(
                         wargaOptions = warga,
@@ -201,6 +237,10 @@ class JadwalFormViewModel(
                         serverMessage = null
                     )
                 }
+                refreshConflicts(
+                    tanggal = _state.value.tanggal,
+                    shift = _state.value.shift
+                )
             }.onFailure { error ->
                 val (errorRes, serverMessage) = error.toUiError()
                 _state.update {
@@ -211,6 +251,8 @@ class JadwalFormViewModel(
     }
 
     companion object {
+        private const val MAKS_POS = 100
+
         fun factory(container: AppContainer, jadwalId: Long?): ViewModelProvider.Factory =
             viewModelFactory {
                 initializer {
