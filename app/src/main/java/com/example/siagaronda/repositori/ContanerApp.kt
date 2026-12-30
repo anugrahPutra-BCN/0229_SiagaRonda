@@ -6,11 +6,16 @@ import com.example.siagaronda.modeldata.AuthApi
 import com.example.siagaronda.modeldata.CatatanApi
 import com.example.siagaronda.modeldata.JadwalApi
 import com.example.siagaronda.modeldata.KehadiranApi
+import com.example.siagaronda.modeldata.RekapApi
 import com.example.siagaronda.modeldata.TukarApi
 import com.example.siagaronda.modeldata.WargaApi
 import com.example.siagaronda.repositori.AuthRepository
+import com.example.siagaronda.repositori.CatatanRepository
 import com.example.siagaronda.repositori.DashboardRepository
 import com.example.siagaronda.repositori.JadwalRepository
+import com.example.siagaronda.repositori.KehadiranRepository
+import com.example.siagaronda.repositori.RekapRepository
+import com.example.siagaronda.repositori.TukarRepository
 import com.example.siagaronda.repositori.WargaRepository
 import com.example.siagaronda.repositori.BearerInterceptor
 import com.example.siagaronda.repositori.TokenAuthenticator
@@ -47,9 +52,19 @@ class AppContainer(context: Context) {
 
     val kehadiranApi: KehadiranApi by lazy { apiService(KehadiranApi::class.java) }
 
+    val kehadiranRepository: KehadiranRepository by lazy { KehadiranRepository(kehadiranApi) }
+
+    val rekapApi: RekapApi by lazy { apiService(RekapApi::class.java) }
+
+    val rekapRepository: RekapRepository by lazy { RekapRepository(rekapApi, context) }
+
     val tukarApi: TukarApi by lazy { apiService(TukarApi::class.java) }
 
+    val tukarRepository: TukarRepository by lazy { TukarRepository(tukarApi) }
+
     val catatanApi: CatatanApi by lazy { apiService(CatatanApi::class.java) }
+
+    val catatanRepository: CatatanRepository by lazy { CatatanRepository(catatanApi, context) }
 
     val dashboardRepository: DashboardRepository by lazy {
         DashboardRepository(jadwalApi, kehadiranApi, tukarApi, catatanApi, wargaApi)
