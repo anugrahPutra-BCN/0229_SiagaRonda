@@ -97,6 +97,8 @@ class WargaFormViewModel(
 
         if (current.nama.isBlank()) {
             namaError = R.string.error_nama_empty; valid = false
+        } else if (current.nama.trim().length > MAKS_NAMA) {
+            namaError = R.string.error_nama_max; valid = false
         }
         if (!USERNAME_REGEX.matches(current.username.trim())) {
             usernameError = R.string.error_username_invalid; valid = false
@@ -111,9 +113,15 @@ class WargaFormViewModel(
         }
         if (current.noHp.isBlank()) {
             noHpError = R.string.error_no_hp_empty; valid = false
+        } else if (!NO_HP_REGEX.matches(current.noHp.trim())) {
+            noHpError = R.string.error_no_hp_invalid; valid = false
+        } else if (current.noHp.trim().length > MAKS_NO_HP) {
+            noHpError = R.string.error_no_hp_max; valid = false
         }
         if (current.alamat.isBlank()) {
             alamatError = R.string.error_alamat_empty; valid = false
+        } else if (current.alamat.trim().length > MAKS_ALAMAT) {
+            alamatError = R.string.error_alamat_max; valid = false
         }
 
         if (!valid) {
@@ -174,6 +182,10 @@ class WargaFormViewModel(
 
     companion object {
         private val USERNAME_REGEX = Regex("^[A-Za-z0-9._]{3,50}$")
+        private val NO_HP_REGEX = Regex("^[0-9]+$")
+        private const val MAKS_NAMA = 100
+        private const val MAKS_NO_HP = 20
+        private const val MAKS_ALAMAT = 150
 
         fun factory(container: AppContainer, wargaId: Long?): ViewModelProvider.Factory =
             viewModelFactory {
