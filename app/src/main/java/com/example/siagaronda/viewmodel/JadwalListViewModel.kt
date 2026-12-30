@@ -52,6 +52,12 @@ class JadwalListViewModel(
         load()
     }
 
+    /** Muat ulang paksa, misalnya setelah kembali dari tambah/ubah/hapus. */
+    fun refresh() {
+        _state.update { it.copy(isLoading = false) }
+        load()
+    }
+
     private fun load() {
         val current = _state.value
         if (current.isLoading) return
