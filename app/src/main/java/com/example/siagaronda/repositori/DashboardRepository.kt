@@ -45,6 +45,23 @@ class DashboardRepository(
         return response.bodyOrThrow("Daftar tukar giliran").data.orEmpty()
     }
 
+    /** Seluruh pengajuan tukar yang masih menunggu keputusan, untuk pantauan Ketua RT. */
+    suspend fun listTukarMenungguSemua(): List<TukarDto> {
+        val response = tukarApi.listTukar(
+            status = KonstantaStatus.TUKAR_MENUNGGU
+        )
+        return response.bodyOrThrow("Daftar tukar giliran").data.orEmpty()
+    }
+
+    /** Pengajuan tukarku sendiri yang masih menunggu keputusan calon pengganti. */
+    suspend fun listTukarKeluarMenunggu(): List<TukarDto> {
+        val response = tukarApi.listTukar(
+            peran = KonstantaStatus.PERAN_DIAJUKAN,
+            status = KonstantaStatus.TUKAR_MENUNGGU
+        )
+        return response.bodyOrThrow("Daftar tukar giliran").data.orEmpty()
+    }
+
     suspend fun catatanTerbaru(): CatatanDto? {
         val response = catatanApi.listCatatan(limit = 1)
         return response.bodyOrThrow("Catatan terbaru").data.orEmpty().firstOrNull()
