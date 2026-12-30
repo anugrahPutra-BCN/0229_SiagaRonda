@@ -33,6 +33,7 @@ data class DashboardUiState(
     val jadwalList: List<JadwalDto> = emptyList(),
     val kehadiranList: List<KehadiranDto> = emptyList(),
     val tukarPending: List<TukarDto> = emptyList(),
+    val tukarMenunggu: List<TukarDto> = emptyList(),
     val catatanTerbaru: CatatanDto? = null,
     val wargaList: List<WargaDto> = emptyList()
 )
@@ -77,6 +78,11 @@ class BerandaViewModel(
                 val kehadiran = dashboardRepository.listKehadiran(periode)
                 val tukarPending =
                     if (isKetua) emptyList() else dashboardRepository.listTukarMenungguSaya()
+                val tukarMenunggu = if (isKetua) {
+                    dashboardRepository.listTukarMenungguSemua()
+                } else {
+                    dashboardRepository.listTukarKeluarMenunggu()
+                }
                 val catatan = dashboardRepository.catatanTerbaru()
                 val wargaList =
                     if (isKetua) dashboardRepository.listWargaSemua() else emptyList()
@@ -84,6 +90,7 @@ class BerandaViewModel(
                     jadwalList = jadwal,
                     kehadiranList = kehadiran,
                     tukarPending = tukarPending,
+                    tukarMenunggu = tukarMenunggu,
                     catatanTerbaru = catatan,
                     wargaList = wargaList
                 )
