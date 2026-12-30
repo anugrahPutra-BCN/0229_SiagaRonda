@@ -17,3 +17,17 @@ data class KehadiranDto(
     val jadwalStatus: String? = null,
     val warga: WargaRingkasDto? = null
 )
+
+/** Body POST /kehadiran khusus Ketua RT. Server memvalidasi peserta dan duplikasi. */
+@Serializable
+data class KehadiranCreateRequest(
+    val jadwalId: Long,
+    val userId: Long,
+    val status: String
+)
+
+/** Body PUT /kehadiran/:id khusus Ketua RT. */
+@Serializable
+data class KehadiranUpdateRequest(
+    val status: String
+)
