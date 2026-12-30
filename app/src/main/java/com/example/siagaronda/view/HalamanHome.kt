@@ -310,6 +310,8 @@ fun BerandaScreen(
                     )
                 }
 
+                // Di bawah dua kartu di atas: jadwal malam ini, lalu
+                // ringkasan kehadiran per bulan.
                 when {
                     dashboard.isLoading -> {
                         Card(
@@ -372,77 +374,43 @@ fun BerandaScreen(
                     }
 
                     else -> {
-                        if (heroJadwal != null) {
-                            val myRecord = if (isKetua) {
-                                null
-                            } else {
-                                dashboard.kehadiranList.firstOrNull { it.jadwalId == heroJadwal.id }
-                            }
-                            val recordedCount = dashboard.kehadiranList
-                                .count { it.jadwalId == heroJadwal.id }
-                            JadwalHeroCard(
-                                jadwal = heroJadwal,
-                                isKetua = isKetua,
-                                todayIso = todayIso,
-                                myRecord = myRecord,
-                                recordedCount = recordedCount,
-                                onOpenJadwal = { onNavigateTab(1) }
-                            )
+                        val myRecordHero = if (isKetua || heroJadwal == null) {
+                            null
                         } else {
-                            Card(
-                                onClick = { onNavigateTab(1) },
-                                shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius_large)),
-                                elevation = CardDefaults.cardElevation(
-                                    defaultElevation = dimensionResource(R.dimen.card_elevation)
-                                ),
-                                colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.surface
-                                )
-                            ) {
-                                Column(modifier = Modifier.padding(dimensionResource(R.dimen.card_padding))) {
-                                    Text(
-                                        text = stringResource(R.string.menu_jadwal_title),
-                                        style = MaterialTheme.typography.labelLarge,
-                                        color = MaterialTheme.colorScheme.secondary
-                                    )
-                                    Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_xs)))
-                                    Text(
-                                        text = stringResource(R.string.dashboard_empty_jadwal_title),
-                                        style = MaterialTheme.typography.titleMedium
-                                    )
-                                    Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_xxs)))
-                                    Text(
-                                        text = stringResource(R.string.dashboard_empty_jadwal_body),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
+                            dashboard.kehadiranList.firstOrNull { it.jadwalId == heroJadwal.id }
                         }
+                        val recordedCountHero = if (heroJadwal == null) {
+                            0
+                        } else {
+                            dashboard.kehadiranList.count { it.jadwalId == heroJadwal.id }
+                        }
+                        JadwalRingkasanCard(
+                            jadwalUtama = heroJadwal,
+                            isKetua = isKetua,
+                            todayIso = todayIso,
+                            myRecord = myRecordHero,
+                            recordedCount = recordedCountHero,
+                            onOpenJadwal = { onNavigateTab(1) },
+                            onOpenKehadiran = { onNavigateTab(2) }
+                        )
 
                         if (!isKetua) {
                             dashboard.tukarPending.firstOrNull()?.let { tukar ->
                                 TukarDecisionCard(
                                     tukar = tukar,
                                     pendingCount = dashboard.tukarPending.size,
-                                    onOpenJadwal = { onNavigateTab(1) }
+                                    onOpenJadwal = { onNavigateTab(6) }
                                 )
                             }
-                        } else if (heroJadwal != null && heroJadwal.tanggal == todayIso) {
-                            val recordedIds = dashboard.kehadiranList
-                                .filter { it.jadwalId == heroJadwal.id }
-                                .map { it.userId }
-                                .toSet()
-                            val unrecordedNames = heroJadwal.peserta
-                                .filter { it.userId !in recordedIds }
-                                .map { it.nama }
-                            if (unrecordedNames.isNotEmpty()) {
-                                BelumTercatatCard(
-                                    names = unrecordedNames,
-                                    jadwal = heroJadwal,
-                                    onOpenJadwal = { onNavigateTab(1) }
-                                )
-                            }
+                        }
+
+                        if (dashboard.tukarMenunggu.isNotEmpty()) {
+                            TukarMenungguCard(
+                                record = dashboard.tukarMenunggu.first(),
+                                pendingCount = dashboard.tukarMenunggu.size,
+                                isKetua = isKetua,
+                                onOpenTukar = { onNavigateTab(6) }
+                            )
                         }
 
                         RingkasanBulananCard(
@@ -452,13 +420,6 @@ fun BerandaScreen(
                             todayIso = todayIso,
                             onOpenRiwayat = { onNavigateTab(2) }
                         )
-
-                        nextJadwal?.let { next ->
-                            JadwalBerikutnyaCard(
-                                jadwal = next,
-                                onOpenJadwal = { onNavigateTab(1) }
-                            )
-                        }
                     }
                 }
 
@@ -492,17 +453,18 @@ fun BerandaScreen(
     }
 }
 
+/** Satu kartu ringkasan jadwal: jadwal utama, berikutnya, dan pengingat lewat. */
 @Composable
-private fun JadwalHeroCard(
-    jadwal: JadwalDto,
+private fun JadwalRingkasanCard(
+    jadwalUtama: JadwalDto?,
     isKetua: Boolean,
     todayIso: String,
     myRecord: KehadiranDto?,
     recordedCount: Int,
-    onOpenJadwal: () -> Unit
+    onOpenJadwal: () -> Unit,
+    onOpenKehadiran: () -> Unit
 ) {
     Card(
-        onClick = onOpenJadwal,
         shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius_large)),
         elevation = CardDefaults.cardElevation(
             defaultElevation = dimensionResource(R.dimen.card_elevation)
@@ -525,120 +487,142 @@ private fun JadwalHeroCard(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
+                        text = stringResource(R.string.menu_jadwal_title),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.secondary,
+                        modifier = Modifier.weight(1f)
+                    )
+                    if (jadwalUtama != null) {
+                        val chipColors = statusJadwalChipColors(jadwalUtama.status)
+                        Surface(
+                            shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius)),
+                            color = chipColors.first
+                        ) {
+                            Text(
+                                text = statusJadwalLabel(jadwalUtama.status),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = chipColors.second,
+                                modifier = Modifier.padding(
+                                    horizontal = dimensionResource(R.dimen.spacing_sm),
+                                    vertical = dimensionResource(R.dimen.spacing_xxs)
+                                )
+                            )
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_sm)))
+                if (jadwalUtama == null) {
+                    Text(
+                        text = stringResource(R.string.dashboard_empty_jadwal_title),
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_xxs)))
+                    Text(
+                        text = stringResource(R.string.dashboard_empty_jadwal_body),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                } else {
+                    Text(
                         text = stringResource(
                             R.string.format_dua_bagian,
                             stringResource(
-                                if (jadwal.tanggal == todayIso) {
+                                if (jadwalUtama.tanggal == todayIso) {
                                     R.string.dashboard_label_tonight
                                 } else {
                                     R.string.dashboard_label_next
                                 }
                             ),
-                            formatShortDate(jadwal.tanggal)
+                            formatShortDate(jadwalUtama.tanggal)
                         ),
                         style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.secondary,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Surface(
-                        shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius)),
-                        color = MaterialTheme.colorScheme.primaryContainer
-                    ) {
-                        Text(
-                            text = statusJadwalLabel(jadwal.status),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.padding(
-                                horizontal = dimensionResource(R.dimen.spacing_sm),
-                                vertical = dimensionResource(R.dimen.spacing_xxs)
-                            )
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_xs)))
-                if (isKetua) {
-                    Text(
-                        text = stringResource(
-                            R.string.dashboard_ketua_hero_title,
-                            jadwal.peserta.size
-                        ),
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                    Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_xxs)))
-                    Text(
-                        text = stringResource(
-                            R.string.format_dua_bagian,
-                            jadwal.shiftLabel ?: jadwal.shift,
-                            jadwal.pos
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_xxs)))
-                    Text(
-                        text = if (recordedCount == 0) {
-                            stringResource(R.string.dashboard_ketua_hero_waiting)
-                        } else {
-                            stringResource(
-                                R.string.dashboard_ketua_hero_recorded,
-                                recordedCount,
-                                jadwal.peserta.size
-                            )
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_sm)))
-                    Button(
-                        onClick = onOpenJadwal,
-                        shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius)),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(dimensionResource(R.dimen.button_height))
-                    ) {
-                        Text(stringResource(R.string.dashboard_pantau_kehadiran))
-                    }
-                } else {
-                    Text(
-                        text = stringResource(
-                            R.string.format_dua_bagian,
-                            jadwal.shiftLabel ?: jadwal.shift,
-                            jadwal.pos
-                        ),
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                    Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_xxs)))
-                    Text(
-                        text = stringResource(
-                            R.string.dashboard_hero_participants,
-                            jadwal.peserta.size
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_xxs)))
-                    Text(
-                        text = if (myRecord != null) {
-                            stringResource(
-                                R.string.dashboard_hero_status_recorded,
-                                myRecord.statusLabel ?: myRecord.status,
-                                formatTime(myRecord.waktuPencatatan)
-                            )
-                        } else {
-                            stringResource(R.string.dashboard_hero_status_waiting)
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.secondary
                     )
                     Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_xs)))
-                    Text(
-                        text = stringResource(R.string.dashboard_detail_jadwal),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.secondary,
-                        modifier = Modifier
-                            .clickable { onOpenJadwal() }
-                            .padding(vertical = dimensionResource(R.dimen.spacing_xxs))
-                    )
+                    if (isKetua) {
+                        Text(
+                            text = stringResource(
+                                R.string.dashboard_ketua_hero_title,
+                                jadwalUtama.peserta.size
+                            ),
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_xxs)))
+                        Text(
+                            text = stringResource(
+                                R.string.format_dua_bagian,
+                                jadwalUtama.shiftLabel ?: jadwalUtama.shift,
+                                jadwalUtama.pos
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_xxs)))
+                        Text(
+                            text = if (recordedCount == 0) {
+                                stringResource(R.string.dashboard_ketua_hero_waiting)
+                            } else {
+                                stringResource(
+                                    R.string.dashboard_ketua_hero_recorded,
+                                    recordedCount,
+                                    jadwalUtama.peserta.size
+                                )
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_sm)))
+                        Button(
+                            onClick = onOpenKehadiran,
+                            shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius)),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(dimensionResource(R.dimen.button_height))
+                        ) {
+                            Text(stringResource(R.string.dashboard_pantau_kehadiran))
+                        }
+                    } else {
+                        Text(
+                            text = stringResource(
+                                R.string.format_dua_bagian,
+                                jadwalUtama.shiftLabel ?: jadwalUtama.shift,
+                                jadwalUtama.pos
+                            ),
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_xxs)))
+                        Text(
+                            text = stringResource(
+                                R.string.dashboard_hero_participants,
+                                jadwalUtama.peserta.size
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_xxs)))
+                        Text(
+                            text = if (myRecord != null) {
+                                stringResource(
+                                    R.string.dashboard_hero_status_recorded,
+                                    myRecord.statusLabel ?: myRecord.status,
+                                    formatTime(myRecord.waktuPencatatan)
+                                )
+                            } else {
+                                stringResource(R.string.dashboard_hero_status_waiting)
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_xs)))
+                        Text(
+                            text = stringResource(R.string.dashboard_detail_jadwal),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.secondary,
+                            modifier = Modifier
+                                .clickable { onOpenJadwal() }
+                                .padding(vertical = dimensionResource(R.dimen.spacing_xxs))
+                        )
+                    }
                 }
             }
         }
@@ -832,11 +816,17 @@ private fun TukarDecisionCard(
     }
 }
 
+/**
+ * Pengingat tukar yang masih menunggu keputusan: Ketua memantau semua
+ * pengajuan, Warga melihat pengajuannya sendiri yang belum diputuskan.
+ * Hanya tampil bila memang ada pengajuan yang menunggu.
+ */
 @Composable
-private fun BelumTercatatCard(
-    names: List<String>,
-    jadwal: JadwalDto,
-    onOpenJadwal: () -> Unit
+private fun TukarMenungguCard(
+    record: TukarDto,
+    pendingCount: Int,
+    isKetua: Boolean,
+    onOpenTukar: () -> Unit
 ) {
     Card(
         shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius_large)),
@@ -854,9 +844,17 @@ private fun BelumTercatatCard(
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = stringResource(R.string.dashboard_unrecorded_title),
+                        text = stringResource(
+                            if (isKetua) {
+                                R.string.menu_tukar_title
+                            } else {
+                                R.string.dashboard_tukar_outgoing_title
+                            }
+                        ),
                         style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 2,
+                        modifier = Modifier.weight(1f)
                     )
                     Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_xs)))
                     Surface(
@@ -864,7 +862,10 @@ private fun BelumTercatatCard(
                         color = MaterialTheme.colorScheme.secondary
                     ) {
                         Text(
-                            text = stringResource(R.string.dashboard_unrecorded_count, names.size),
+                            text = stringResource(
+                                R.string.dashboard_tukar_waiting_count,
+                                pendingCount
+                            ),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSecondary,
                             modifier = Modifier.padding(
@@ -876,15 +877,20 @@ private fun BelumTercatatCard(
                 }
                 Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_xxs)))
                 Text(
-                    text = names.joinToString(stringResource(R.string.format_separator_names)),
+                    text = stringResource(
+                        R.string.tukar_pengaju_ke,
+                        record.pengaju?.nama.orEmpty(),
+                        record.pengganti?.nama.orEmpty()
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = stringResource(
-                        R.string.format_dua_bagian,
-                        jadwal.shiftLabel ?: jadwal.shift,
-                        jadwal.pos
+                        R.string.dashboard_tukar_line,
+                        formatShortDate(record.jadwal?.tanggal),
+                        shiftLabelOf(record.jadwal?.shift),
+                        stringResource(R.string.dashboard_tukar_reason, record.alasan)
                     ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurface
@@ -892,7 +898,7 @@ private fun BelumTercatatCard(
             }
             Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_sm)))
             Button(
-                onClick = onOpenJadwal,
+                onClick = onOpenTukar,
                 shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius_xl))
             ) {
                 Text(stringResource(R.string.dashboard_lihat))
@@ -1110,83 +1116,6 @@ private fun StatBox(count: Int, labelRes: Int, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun JadwalBerikutnyaCard(
-    jadwal: JadwalDto,
-    onOpenJadwal: () -> Unit
-) {
-    Card(
-        onClick = onOpenJadwal,
-        shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius_large)),
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = dimensionResource(R.dimen.card_elevation)
-        ),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        )
-    ) {
-        Column(modifier = Modifier.padding(dimensionResource(R.dimen.card_padding))) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = stringResource(R.string.dashboard_next_title),
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.weight(1f)
-                )
-                Text(
-                    text = stringResource(R.string.dashboard_all_jadwal),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.secondary
-                )
-            }
-            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_sm)))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = formatDayNum(jadwal.tanggal),
-                        style = MaterialTheme.typography.titleLarge
-                    )
-                    Text(
-                        text = formatMonthShort(jadwal.tanggal),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.secondary
-                    )
-                }
-                Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_sm)))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(
-                            R.string.format_dua_bagian,
-                            jadwal.shiftLabel ?: jadwal.shift,
-                            jadwal.pos
-                        ),
-                        style = MaterialTheme.typography.titleSmall
-                    )
-                    Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_xxs)))
-                    Text(
-                        text = participantsShort(jadwal.peserta.map { it.nama }),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Surface(
-                    shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius)),
-                    color = MaterialTheme.colorScheme.primaryContainer
-                ) {
-                    Text(
-                        text = statusJadwalLabel(jadwal.status),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.padding(
-                            horizontal = dimensionResource(R.dimen.spacing_sm),
-                            vertical = dimensionResource(R.dimen.spacing_xxs)
-                        )
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
 private fun participantsShort(names: List<String>): String {
     return when {
         names.isEmpty() -> ""
@@ -1242,3 +1171,4 @@ private fun formatTime(dateTime: String?): String {
     val value = dateTime.orEmpty()
     return if (value.length >= 16) value.substring(11, 16) else value
 }
+
