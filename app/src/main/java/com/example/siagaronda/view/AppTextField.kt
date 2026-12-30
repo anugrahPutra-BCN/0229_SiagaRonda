@@ -1,7 +1,7 @@
 package com.example.siagaronda.view
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -51,9 +51,11 @@ fun AppTextField(
         isError = errorRes != null,
         singleLine = singleLine,
         enabled = enabled,
+        // Tinggi minimum, bukan kunci: teks bantuan/error di bawah field
+        // butuh ruang tambahan dan akan terpotong bila tinggi dikunci.
         modifier = modifier
             .fillMaxWidth()
-            .height(dimensionResource(R.dimen.field_height)),
+            .heightIn(min = dimensionResource(R.dimen.field_height)),
         shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius)),
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction)
     )
@@ -95,9 +97,11 @@ fun AppPasswordField(
         singleLine = true,
         enabled = enabled,
         visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
+        // Tinggi minimum, bukan kunci: teks bantuan/error di bawah field
+        // butuh ruang tambahan dan akan terpotong bila tinggi dikunci.
         modifier = modifier
             .fillMaxWidth()
-            .height(dimensionResource(R.dimen.field_height)),
+            .heightIn(min = dimensionResource(R.dimen.field_height)),
         shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius)),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = imeAction)
     )
