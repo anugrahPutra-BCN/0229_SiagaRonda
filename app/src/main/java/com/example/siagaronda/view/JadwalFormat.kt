@@ -1,6 +1,8 @@
 package com.example.siagaronda.view
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import com.example.siagaronda.R
 import com.example.siagaronda.modeldata.KonstantaStatus
@@ -19,6 +21,22 @@ fun statusJadwalLabel(status: String): String {
         KonstantaStatus.JADWAL_SELESAI -> stringResource(R.string.jadwal_status_selesai)
         KonstantaStatus.JADWAL_DIBATALKAN -> stringResource(R.string.jadwal_status_dibatalkan)
         else -> status
+    }
+}
+
+/** Pasangan warna chip status jadwal agar tiap status mudah dibedakan sekilas. */
+@Composable
+fun statusJadwalChipColors(status: String): Pair<Color, Color> {
+    val scheme = MaterialTheme.colorScheme
+    return when (status) {
+        KonstantaStatus.JADWAL_TERJADWAL ->
+            scheme.primaryContainer to scheme.onPrimaryContainer
+        KonstantaStatus.JADWAL_SELESAI ->
+            scheme.secondaryContainer to scheme.onSecondaryContainer
+        KonstantaStatus.JADWAL_DIBATALKAN ->
+            scheme.errorContainer to scheme.onErrorContainer
+        else ->
+            scheme.surfaceVariant to scheme.onSurfaceVariant
     }
 }
 
