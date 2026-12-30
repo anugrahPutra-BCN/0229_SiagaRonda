@@ -1,5 +1,11 @@
 package com.example.siagaronda.view
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -22,6 +28,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Button
@@ -40,6 +47,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
@@ -62,6 +70,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.siagaronda.R
 import com.example.siagaronda.modeldata.KonstantaStatus
+import com.example.siagaronda.modeldata.WargaDto
 import com.example.siagaronda.repositori.AppContainer
 import com.example.siagaronda.ui.theme.HeaderGradientBottom
 import com.example.siagaronda.ui.theme.HeaderGradientMid
@@ -308,7 +317,15 @@ fun JadwalFormScreen(
                     ),
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surface
-                    )
+                    ),
+                    border = if (state.pesertaErrorRes != null) {
+                        BorderStroke(
+                            dimensionResource(R.dimen.spacing_xxs),
+                            MaterialTheme.colorScheme.error
+                        )
+                    } else {
+                        null
+                    }
                 ) {
                     Column(
                         modifier = Modifier.padding(dimensionResource(R.dimen.card_padding)),
@@ -320,6 +337,15 @@ fun JadwalFormScreen(
                                 state.pesertaIds.size
                             ),
                             style = MaterialTheme.typography.titleSmall
+                        )
+                        Text(
+                            text = stringResource(
+                                R.string.format_dua_bagian,
+                                formatHariTanggalJadwal(state.tanggal),
+                                shiftJadwalLabel(state.shift)
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         state.pesertaErrorRes?.let { errorRes ->
                             Text(
@@ -349,41 +375,43 @@ fun JadwalFormScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         } else {
-                            state.wargaOptions.forEach { warga ->
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(dimensionResource(R.dimen.avatar_size))
-                                            .clip(CircleShape)
-                                            .background(MaterialTheme.colorScheme.primary),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Text(
-                                            text = warga.nama.firstOrNull()?.uppercase().orEmpty(),
-                                            style = MaterialTheme.typography.titleMedium,
-                                            color = MaterialTheme.colorScheme.onPrimary
+                            val available = state.wargaOptions.filter { warga ->
+                                warga.id !in state.conflictUserIds
+                            }
+                            val conflicts = state.wargaOptions.filter { warga ->
+                                warga.id in state.conflictUserIds
+                            }
+                            available.forEach { warga ->
+                                PesertaSelectableRow(
+                                    warga = warga,
+                                    checked = warga.id in state.pesertaIds,
+                                    conflict = false,
+                                    onToggle = {
+                                        viewModel.onPesertaChecked(
+                                            warga.id,
+                                            warga.id !in state.pesertaIds
                                         )
                                     }
-                                    Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_sm)))
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = warga.nama,
-                                            style = MaterialTheme.typography.titleSmall
-                                        )
-                                        Text(
-                                            text = warga.username,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                    Checkbox(
-                                        checked = warga.id in state.pesertaIds,
-                                        onCheckedChange = { checked ->
-                                            viewModel.onPesertaChecked(warga.id, checked)
-                                        }
+                                )
+                            }
+                            if (conflicts.isNotEmpty()) {
+                                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_sm)))
+                                Text(
+                                    text = stringResource(R.string.jadwal_peserta_bentrok),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.secondary
+                                )
+                                Text(
+                                    text = stringResource(R.string.jadwal_bentrok_info, conflicts.size),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                conflicts.forEach { warga ->
+                                    PesertaSelectableRow(
+                                        warga = warga,
+                                        checked = false,
+                                        conflict = true,
+                                        onToggle = {}
                                     )
                                 }
                             }
@@ -410,6 +438,41 @@ fun JadwalFormScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.secondary
                     )
+                }
+
+                val fieldErrors = listOfNotNull(
+                    state.tanggalErrorRes,
+                    state.posErrorRes,
+                    state.pesertaErrorRes
+                ).map { errorRes -> stringResource(errorRes) }
+                AnimatedVisibility(
+                    visible = fieldErrors.isNotEmpty(),
+                    enter = fadeIn() + expandVertically(),
+                    exit = fadeOut()
+                ) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.errorContainer,
+                        shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(dimensionResource(R.dimen.card_padding)),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.ErrorOutline,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onErrorContainer,
+                                modifier = Modifier.size(dimensionResource(R.dimen.icon_size))
+                            )
+                            Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_sm)))
+                            Text(
+                                text = fieldErrors.joinToString(" • "),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onErrorContainer
+                            )
+                        }
+                    }
                 }
 
                 Button(
@@ -472,5 +535,79 @@ fun JadwalFormScreen(
         ) {
             DatePicker(state = datePickerState)
         }
+    }
+}
+
+/** Baris peserta yang bisa diketuk seluruhnya; yang bentrok tampil redup dan nonaktif. */
+@Composable
+private fun PesertaSelectableRow(
+    warga: WargaDto,
+    checked: Boolean,
+    conflict: Boolean,
+    onToggle: () -> Unit
+) {
+    val animatedBackground by animateColorAsState(
+        targetValue = if (checked) {
+            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+        } else {
+            androidx.compose.ui.graphics.Color.Transparent
+        },
+        label = "pesertaBackground"
+    )
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(
+                color = animatedBackground,
+                shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius))
+            )
+            .clickable(enabled = !conflict, onClick = onToggle)
+            .padding(
+                horizontal = dimensionResource(R.dimen.spacing_sm),
+                vertical = dimensionResource(R.dimen.spacing_xs)
+            ),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(dimensionResource(R.dimen.avatar_size))
+                .clip(CircleShape)
+                .background(
+                    if (conflict) {
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
+                    } else {
+                        MaterialTheme.colorScheme.primary
+                    }
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = warga.nama.firstOrNull()?.uppercase().orEmpty(),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onPrimary
+            )
+        }
+        Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_sm)))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = warga.nama,
+                style = MaterialTheme.typography.titleSmall,
+                color = if (conflict) {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                }
+            )
+            Text(
+                text = warga.username,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Checkbox(
+            checked = checked,
+            enabled = !conflict,
+            onCheckedChange = { onToggle() }
+        )
     }
 }
