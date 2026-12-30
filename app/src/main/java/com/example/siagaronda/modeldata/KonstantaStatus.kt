@@ -18,5 +18,8 @@ object KonstantaStatus {
     const val SHIFT_2 = "shift_2"
 
     const val TUKAR_MENUNGGU = "menunggu"
+    const val TUKAR_DISETUJUI = "disetujui"
+    const val TUKAR_DITOLAK = "ditolak"
     const val PERAN_DITERIMA = "diterima"
+    const val PERAN_DIAJUKAN = "diajukan"
 }
