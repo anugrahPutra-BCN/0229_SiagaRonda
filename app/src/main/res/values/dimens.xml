@@ -51,4 +51,7 @@
     <dimen name="state_area_height">320dp</dimen>
     <dimen name="jadwal_card_height">104dp</dimen>
     <dimen name="jadwal_date_box_size">60dp</dimen>
+    <dimen name="catatan_foto_height">200dp</dimen>
+    <dimen name="catatan_thumb_size">72dp</dimen>
+    <dimen name="catatan_card_height">124dp</dimen>
 </resources>
