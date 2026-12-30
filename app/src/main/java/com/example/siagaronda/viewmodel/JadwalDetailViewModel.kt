@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.siagaronda.R
 import com.example.siagaronda.modeldata.JadwalDto
+import com.example.siagaronda.repositori.ApiErrorException
 import com.example.siagaronda.repositori.AppContainer
 import com.example.siagaronda.repositori.JadwalRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -47,9 +48,19 @@ class JadwalDetailViewModel(
                     }
                 }
                 .onFailure { error ->
-                    val (errorRes, serverMessage) = error.toUiError()
-                    _state.update {
-                        it.copy(isLoading = false, errorRes = errorRes, serverMessage = serverMessage)
+                    if ((error as? ApiErrorException)?.code == 404) {
+                        _state.update {
+                            it.copy(
+                                isLoading = false,
+                                errorRes = R.string.jadwal_not_found,
+                                serverMessage = null
+                            )
+                        }
+                    } else {
+                        val (errorRes, serverMessage) = error.toUiError()
+                        _state.update {
+                            it.copy(isLoading = false, errorRes = errorRes, serverMessage = serverMessage)
+                        }
                     }
                 }
         }
