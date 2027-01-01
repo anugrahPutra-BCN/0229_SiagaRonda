@@ -9,6 +9,7 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,13 +27,20 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import com.example.siagaronda.R
 
-/** Field teks standar aplikasi: tinggi, label, ikon, error, dan gaya sudut konsisten. */
+/**
+ * Field teks standar aplikasi: label, ikon, error, dan gaya sudut konsisten.
+ * Tidak ada teks pendukung sebelum validasi dijalankan (setelah Simpan).
+ * Saat tidak valid, satu baris merah tampil: bila ada keterangan format
+ * ([supportTextRes]) kalimat itulah yang dipakai, selain itu pesan error.
+ * Tinggi field memakai minimum, bukan kunci, agar teks pendukung tidak terpotong.
+ */
 @Composable
 fun AppTextField(
     value: String,
     onValueChange: (String) -> Unit,
     labelRes: Int,
     errorRes: Int? = null,
+    supportTextRes: Int? = null,
     leadingIcon: ImageVector? = null,
     keyboardType: KeyboardType = KeyboardType.Text,
     imeAction: ImeAction = ImeAction.Next,
@@ -47,12 +55,17 @@ fun AppTextField(
         leadingIcon = leadingIcon?.let { icon ->
             { Icon(imageVector = icon, contentDescription = null) }
         },
-        supportingText = errorRes?.let { { Text(stringResource(it)) } },
+        supportingText = errorRes?.let { err ->
+            {
+                Text(
+                    text = stringResource(supportTextRes ?: err),
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+        },
         isError = errorRes != null,
         singleLine = singleLine,
         enabled = enabled,
-        // Tinggi minimum, bukan kunci: teks bantuan/error di bawah field
-        // butuh ruang tambahan dan akan terpotong bila tinggi dikunci.
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = dimensionResource(R.dimen.field_height)),
@@ -68,6 +81,7 @@ fun AppPasswordField(
     onValueChange: (String) -> Unit,
     labelRes: Int,
     errorRes: Int? = null,
+    supportTextRes: Int? = null,
     leadingIcon: ImageVector? = null,
     imeAction: ImeAction = ImeAction.Done,
     enabled: Boolean = true,
@@ -92,13 +106,18 @@ fun AppPasswordField(
                 )
             }
         },
-        supportingText = errorRes?.let { { Text(stringResource(it)) } },
+        supportingText = errorRes?.let { err ->
+            {
+                Text(
+                    text = stringResource(supportTextRes ?: err),
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+        },
         isError = errorRes != null,
         singleLine = true,
         enabled = enabled,
         visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
-        // Tinggi minimum, bukan kunci: teks bantuan/error di bawah field
-        // butuh ruang tambahan dan akan terpotong bila tinggi dikunci.
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = dimensionResource(R.dimen.field_height)),
