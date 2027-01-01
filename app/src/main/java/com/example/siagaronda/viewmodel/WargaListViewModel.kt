@@ -27,7 +27,7 @@ class WargaListViewModel(
     data class UiState(
         val items: List<WargaDto> = emptyList(),
         val searchQuery: String = "",
-        val includeInactive: Boolean = false,
+        val inactiveOnly: Boolean = false,
         val isLoading: Boolean = false,
         val isRefreshing: Boolean = false,
         @StringRes val errorRes: Int? = null,
@@ -52,8 +52,8 @@ class WargaListViewModel(
         }
     }
 
-    fun onIncludeInactiveChange(value: Boolean) {
-        _state.update { it.copy(includeInactive = value) }
+    fun onInactiveOnlyChange(value: Boolean) {
+        _state.update { it.copy(inactiveOnly = value) }
         load()
     }
 
@@ -82,7 +82,7 @@ class WargaListViewModel(
             runCatching {
                 wargaRepository.listWarga(
                     search = current.searchQuery,
-                    includeInactive = current.includeInactive
+                    statusNonaktif = current.inactiveOnly
                 )
             }.onSuccess { items ->
                 _state.update {

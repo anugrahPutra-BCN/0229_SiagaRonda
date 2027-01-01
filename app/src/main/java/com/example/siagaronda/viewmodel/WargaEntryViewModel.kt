@@ -100,11 +100,15 @@ class WargaFormViewModel(
         } else if (current.nama.trim().length > MAKS_NAMA) {
             namaError = R.string.error_nama_max; valid = false
         }
-        if (!USERNAME_REGEX.matches(current.username.trim())) {
+        if (current.username.isBlank()) {
+            usernameError = R.string.error_username_empty; valid = false
+        } else if (!USERNAME_REGEX.matches(current.username.trim())) {
             usernameError = R.string.error_username_invalid; valid = false
         }
         if (!isEdit || current.password.isNotEmpty()) {
-            if (current.password.length < 8) {
+            if (current.password.isEmpty()) {
+                passwordError = R.string.error_password_empty; valid = false
+            } else if (current.password.length < 8) {
                 passwordError = R.string.error_password_short; valid = false
             }
             if (current.passwordConfirm != current.password) {

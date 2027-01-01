@@ -221,10 +221,10 @@ fun WargaListScreen(
                         )
                         Surface(
                             onClick = {
-                                viewModel.onIncludeInactiveChange(!state.includeInactive)
+                                viewModel.onInactiveOnlyChange(!state.inactiveOnly)
                             },
                             shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius_xl)),
-                            color = if (state.includeInactive) {
+                            color = if (state.inactiveOnly) {
                                 MaterialTheme.colorScheme.primaryContainer
                             } else {
                                 MaterialTheme.colorScheme.surfaceVariant
@@ -238,13 +238,13 @@ fun WargaListScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Icon(
-                                    imageVector = if (state.includeInactive) {
+                                    imageVector = if (state.inactiveOnly) {
                                         Icons.Filled.Visibility
                                     } else {
                                         Icons.Filled.VisibilityOff
                                     },
                                     contentDescription = null,
-                                    tint = if (state.includeInactive) {
+                                    tint = if (state.inactiveOnly) {
                                         MaterialTheme.colorScheme.onPrimaryContainer
                                     } else {
                                         MaterialTheme.colorScheme.onSurfaceVariant
@@ -254,14 +254,14 @@ fun WargaListScreen(
                                 Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_xs)))
                                 Text(
                                     text = stringResource(
-                                        if (state.includeInactive) {
-                                            R.string.warga_filter_show_on
+                                        if (state.inactiveOnly) {
+                                            R.string.warga_filter_nonaktif_saja
                                         } else {
-                                            R.string.warga_filter_show_off
+                                            R.string.warga_filter_aktif_saja
                                         }
                                     ),
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = if (state.includeInactive) {
+                                    color = if (state.inactiveOnly) {
                                         MaterialTheme.colorScheme.onPrimaryContainer
                                     } else {
                                         MaterialTheme.colorScheme.onSurfaceVariant
@@ -291,7 +291,13 @@ fun WargaListScreen(
                 }
 
                 state.items.isEmpty() -> {
-                    EmptyState(messageRes = R.string.warga_empty)
+                    EmptyState(
+                        messageRes = if (state.inactiveOnly) {
+                            R.string.warga_nonaktif_empty
+                        } else {
+                            R.string.warga_empty
+                        }
+                    )
                 }
 
                 else -> {

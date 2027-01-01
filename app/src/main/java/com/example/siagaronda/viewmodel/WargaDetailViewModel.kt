@@ -37,6 +37,11 @@ class WargaDetailViewModel(
         load()
     }
 
+    fun refresh() {
+        _state.update { it.copy(isLoading = false) }
+        load()
+    }
+
     fun load() {
         if (_state.value.isLoading) return
         _state.update { it.copy(isLoading = true, errorRes = null, serverMessage = null) }

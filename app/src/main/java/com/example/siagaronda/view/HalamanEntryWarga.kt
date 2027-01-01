@@ -166,6 +166,7 @@ fun WargaFormScreen(
                             onValueChange = viewModel::onUsernameChange,
                             labelRes = R.string.username_label,
                             errorRes = state.usernameErrorRes,
+                            supportTextRes = R.string.warga_username_hint,
                             leadingIcon = Icons.Filled.Person
                         )
                     }
@@ -194,6 +195,7 @@ fun WargaFormScreen(
                             onValueChange = viewModel::onNoHpChange,
                             labelRes = R.string.field_no_hp,
                             errorRes = state.noHpErrorRes,
+                            supportTextRes = R.string.warga_no_hp_hint,
                             leadingIcon = Icons.Filled.Phone,
                             keyboardType = KeyboardType.Phone
                         )
@@ -231,6 +233,7 @@ fun WargaFormScreen(
                             onValueChange = viewModel::onPasswordChange,
                             labelRes = if (isEdit) R.string.field_password_baru else R.string.password_label,
                             errorRes = state.passwordErrorRes,
+                            supportTextRes = R.string.warga_password_hint,
                             leadingIcon = Icons.Filled.Lock
                         )
                         AppPasswordField(

@@ -38,6 +38,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -72,6 +73,9 @@ fun WargaDetailScreen(
         viewModel(factory = WargaDetailViewModel.factory(container, wargaId))
     val state by viewModel.state.collectAsStateWithLifecycle()
     var showDeleteDialog by remember { mutableStateOf(false) }
+
+    // Muat ulang saat kembali dari form Ubah agar perubahan langsung tampil.
+    LaunchedEffect(Unit) { viewModel.refresh() }
 
     Scaffold { innerPadding ->
         Column(
@@ -304,33 +308,37 @@ fun WargaDetailScreen(
                             Text(stringResource(R.string.button_edit))
                         }
 
-                        OutlinedButton(
-                            onClick = { showDeleteDialog = true },
-                            enabled = !state.isDeleting,
-                            shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius)),
-                            colors = ButtonDefaults.outlinedButtonColors(
-                                contentColor = MaterialTheme.colorScheme.error
-                            ),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(dimensionResource(R.dimen.button_height))
-                        ) {
-                            if (state.isDeleting) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(dimensionResource(R.dimen.icon_size))
-                                )
-                            } else {
-                                Icon(
-                                    imageVector = Icons.Filled.Delete,
-                                    contentDescription = stringResource(R.string.cd_delete, warga.nama),
-                                    tint = MaterialTheme.colorScheme.error,
-                                    modifier = Modifier.size(dimensionResource(R.dimen.icon_size))
-                                )
-                                Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_xs)))
-                                Text(
-                                    text = stringResource(R.string.button_delete),
-                                    color = MaterialTheme.colorScheme.error
-                                )
+                        // Akun yang sudah nonaktif tidak ditawarkan hapus lagi:
+                        // menghapusnya hanya akan mengulang penonaktifan yang sama.
+                        if (warga.isActive) {
+                            OutlinedButton(
+                                onClick = { showDeleteDialog = true },
+                                enabled = !state.isDeleting,
+                                shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius)),
+                                colors = ButtonDefaults.outlinedButtonColors(
+                                    contentColor = MaterialTheme.colorScheme.error
+                                ),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(dimensionResource(R.dimen.button_height))
+                            ) {
+                                if (state.isDeleting) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(dimensionResource(R.dimen.icon_size))
+                                    )
+                                } else {
+                                    Icon(
+                                        imageVector = Icons.Filled.Delete,
+                                        contentDescription = stringResource(R.string.cd_delete, warga.nama),
+                                        tint = MaterialTheme.colorScheme.error,
+                                        modifier = Modifier.size(dimensionResource(R.dimen.icon_size))
+                                    )
+                                    Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_xs)))
+                                    Text(
+                                        text = stringResource(R.string.button_delete),
+                                        color = MaterialTheme.colorScheme.error
+                                    )
+                                }
                             }
                         }
                         Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_sm)))
