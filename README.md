@@ -1,4 +1,4 @@
-### Minggu 9 — Pengumpulan Judul, Deskripsi, dan Fitur Proyek(9 - 15 November 2026)
+### Minggu 9 (9 - 15 November 2026)
 
 Pada minggu ini, dilakukan penentuan konsep awal proyek akhir SiagaRonda. Kegiatan yang dilakukan meliputi:
 
@@ -11,7 +11,7 @@ Pada minggu ini, dilakukan penentuan konsep awal proyek akhir SiagaRonda. Kegiat
 
 **Hasil:** dari kegiatan ini adalah ditetapkannya judul, deskripsi, serta daftar fitur utama SiagaRonda sebagai dasar untuk tahap analisis dan perancangan sistem.
 
-### Minggu 10 — Penyusunan Awal Software Requirements Specification (SRS) (16 - 22 November 2026)
+### Minggu 10 (16 - 22 November 2026)
 
 Pada minggu ini, dilakukan penyusunan awal dokumen Software Requirements Specification (SRS) untuk proyek SiagaRonda. Kegiatan yang dilakukan meliputi:
 
@@ -25,7 +25,7 @@ Pada minggu ini, dilakukan penyusunan awal dokumen Software Requirements Specifi
 
 **Hasil:** dari kegiatan ini adalah tersusunnya draf awal dokumen SRS SiagaRonda yang akan dikembangkan dan disempurnakan pada tahap berikutnya.
 
-### Pertemuan 11 — Penyusunan Software Requirements Specification (SRS) (23 - 29 November 2026)
+### Pertemuan 11 (23 - 29 November 2026)
 
 Pada pertemuan ke-12, dilakukan penyusunan dan penyelesaian dokumen Software Requirements Specification (SRS) untuk proyek SiagaRonda. Kegiatan yang dilakukan meliputi:
 
@@ -43,7 +43,7 @@ Pada pertemuan ke-12, dilakukan penyusunan dan penyelesaian dokumen Software Req
 
 **Hasil:** Dokumen SRS SiagaRonda beserta rancangan diagram, database, daftar endpoint API, dan Issues List.
 
-### Pertemuan 12 — Revisi Dokumen SRS SiagaRonda (30 November - 6 Desember 2026)
+### Pertemuan 12 (30 November - 6 Desember 2026)
 
 Pada pertemuan ke-12, dilakukan revisi dokumen Software Requirements Specification (SRS) proyek SiagaRonda berdasarkan masukan dan evaluasi pada pertemuan sebelumnya. Kegiatan yang dilakukan meliputi:
 
@@ -89,4 +89,12 @@ Hasil dari kegiatan minggu ini adalah terbentuknya fondasi aplikasi Android Siag
 - **Login dan Profil** (`045fa6d`, `e0bf54b`): Login menggunakan hero siluet kampung malam dengan logo di tengah dan kartu formulir yang menumpuk di bawahnya, tanpa mengubah validasi maupun alur autentikasi yang sudah berjalan. Profil diselaraskan dengan tema yang sama, dan tombol Keluar diperbaiki agar benar-benar mengakhiri sesi melalui dialog konfirmasi.
 - **Manajemen Warga** (`96709ca`, `3b6ef92`, `3595d50`, `c9b890b`): Daftar, detail, dan form warga diselaraskan dengan tema siluet malam. Daftar warga kini memiliki kartu kontrol pencarian, jumlah hasil, toggle pill Nonaktif Tampil/Sembunyi, serta tombol tambah bundar. Baris warga menampilkan avatar, chip status, username–alamat, dan nomor HP berikon. Detail warga ditata ulang agar avatarnya tidak terpotong header, sedangkan form dikelompokkan menjadi Data Warga, Kontak, dan Kata Sandi. Seluruh alur, validasi, dan binding ViewModel Manajemen Warga tetap dipertahankan persis seperti sebelumnya.
 
-Melalui rangkaian perubahan tersebut, tampilan aplikasi kini memiliki identitas visual yang lebih konsisten, dengan Beranda yang menyajikan ringkasan jadwal, kehadiran, tukar giliran, catatan, dan warga berdasarkan data dari API. Pekerjaan minggu ini masih berada pada tahap penyesuaian UI/UX dan penataan dashboard, sehingga pembangunan halaman lengkap Jadwal Ronda, Kehadiran, Tukar Giliran, Catatan Kejadian, dan Rekap akan dilanjutkan pada tahap berikutnya.
+### Minggu 16 (28 Desember 2026 - 30 Desember 2026)
+
+Pada minggu ini, dilakukan penyelesaian modul Kehadiran, Tukar Giliran, Catatan Kejadian, dan Rekap/Ekspor CSV sebagai kelanjutan pengembangan modul Jadwal Ronda pada Minggu 15 Lanjutan, beserta penyesuaian alur Beranda, navigasi, dan validasi form terhadap SRS. Kegiatan yang dilakukan meliputi:
+- **Modul Kehadiran** (`54e9af0`, `30964ab`, `e991578`, `6be086f`, `4ee3fe7`, `af98126`, `bc737d4`, `e389a52`, `3b19e9d`, `cfa1ef8`, `e7c1592`, `76a1f3c`, `8dc2632`): Menambahkan DTO, endpoint, dan repository kehadiran, lalu membangun daftar Ketua RT yang dikelompokkan per jadwal dengan checklist peserta dan riwayat Warga yang datar. Menambahkan form catat dan ubah yang hanya menawarkan jadwal belum lengkap dan peserta yang belum tercatat, membatasi pencarian hanya untuk Ketua RT di frontend dan backend, serta menambahkan label dan warna chip untuk tiap status kehadiran.
+- **Modul Tukar Giliran** (`22348c2`, `77c318b`, `9de2448`, `8190a13`, `1d43844`, `ea6d4c5`, `05440d0`, `ec2a680`, `97e6423`, `d1896e4`, `9ca1876`, `e33e520`): Menambahkan DTO request dan keputusan, endpoint tulis beserta endpoint keputusan, dan repository tukar. Membangun daftar pengajuan dengan filter peran, detail dengan aksi sesuai relasi (pengaju mengubah/membatalkan, calon pengganti menyetujui/menolak, Ketua hanya memantau), formulir ajukan dan ubah, label dan warna chip status, serta tombol Ajukan Tukar pada Detail Jadwal untuk warga peserta.
+- **Modul Catatan Kejadian** (`c642687`, `f4dbb38`, `bbdf170`, `2025be1`, `a06a894`, `f5c4a48`, `40ed28f`, `9ade3fc`, `cf9ba69`, `dc0291f`, `d700cfd`, `932ed4a`): Menambahkan DTO request, endpoint CRUD lengkap, repository yang menyalin foto terpilih ke penyimpanan lokal perangkat, daftar dan pencarian catatan dengan thumbnail, detail dengan foto lokal, dan formulir buat/ubah dengan Photo Picker. Menambahkan dependensi Coil untuk menampilkan foto dari berkas lokal. Placeholder Segera Hadir digantikan layar Catatan yang sesungguhnya.
+- **Modul Rekap dan Ekspor CSV** (`fb8b7bb`, `001bd98`, `0dcd8a8`, `35d5224`, `c2a51f9`, `8550c35`): Menambahkan DTO dan endpoint rekap, repository yang menyimpan CSV hasil ekspor ke penyimpanan lokal perangkat, ViewModel periode dan berkas, serta layar rekap dengan daftar berkas ekspor. Backend disederhanakan menjadi hanya ringkasan total per periode, menghapus agregasi per warga dari respons JSON dan CSV.
+- **Navigasi, Beranda, dan Profil** (`a2b649e`, `fc3ff02`, `925f7b2`, `44fc1a7`, `aeb4764`, `ceebf30`, `4f15be3`): Menambahkan tab Rekap dan Tukar khusus Ketua RT pada navbar dengan label satu baris, menghubungkan seluruh rute kehadiran, tukar, catatan, dan rekap, serta menambahkan data tukar menunggu untuk kartu Beranda. Menata ulang Beranda menjadi urutan Catatan Terbaru, Ringkasan Warga, satu kartu Jadwal Malam Ini, kartu Tukar yang menunggu, lalu Ringkasan Kehadiran Bulanan. Menghapus kartu menu Rekap dan Tukar dari Profil sehingga Profil hanya berisi info akun dan tombol Keluar, sekaligus memperbaiki pemulihan state tab yang membuat tab Profil membuka layar Tukar atau Rekap.
+- **Penyesuaian Jadwal dan Validasi Form** (`501f2fc`, `a24e458`, `b8b9d42`, `2932e9f`, `a88e4c9`, `ac17dfa`, `2271e7d`, `116f4b4`, `ee3df82`, `f1e9bdf`, `82c3c4d`, `bf329b0`, `90d4a20`, `1c5b89b`): Membatasi pencarian jadwal hanya untuk Ketua RT di frontend dan backend, menambahkan penanda bentrok peserta dan batas panjang pos pada form jadwal, menambahkan validasi batas maksimal nama, nomor HP, dan alamat, mewajibkan nomor HP hanya berisi angka di frontend dan backend, memperbaiki teks keterangan error yang terpotong pada field form, serta menambahkan teks dan ukuran baru untuk tukar, catatan, dan rekap.
