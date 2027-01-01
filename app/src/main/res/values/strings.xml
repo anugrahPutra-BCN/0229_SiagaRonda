@@ -99,6 +99,9 @@
     <string name="error_no_hp_empty">Nomor HP wajib diisi</string>
     <string name="error_no_hp_max">Nomor HP maksimal 20 karakter</string>
     <string name="error_no_hp_invalid">Nomor HP hanya boleh berisi angka</string>
+    <string name="warga_username_hint">3–50 karakter: huruf, angka, titik, atau garis bawah</string>
+    <string name="warga_no_hp_hint">Hanya angka, maksimal 20 karakter</string>
+    <string name="warga_password_hint">Minimal 8 karakter</string>
     <string name="error_alamat_empty">Alamat/blok wajib diisi</string>
     <string name="error_alamat_max">Alamat/blok maksimal 150 karakter</string>
     <string name="warga_created">Warga berhasil ditambahkan.</string>
@@ -213,6 +216,9 @@
     <string name="warga_search_result_count">Hasil pencarian: %1$d warga</string>
     <string name="warga_filter_show_on">Nonaktif: Tampil</string>
     <string name="warga_filter_show_off">Nonaktif: Sembunyi</string>
+    <string name="warga_filter_aktif_saja">Aktif saja</string>
+    <string name="warga_filter_nonaktif_saja">Nonaktif saja</string>
+    <string name="warga_nonaktif_empty">Belum ada warga nonaktif.</string>
     <string name="dashboard_warga_summary_title">Ringkasan Warga</string>
     <string name="dashboard_warga_total_label">Total</string>
     <string name="dashboard_kelola_warga">Kelola warga</string>
