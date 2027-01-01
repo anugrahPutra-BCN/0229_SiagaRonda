@@ -3,10 +3,6 @@ package com.example.siagaronda.view
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -28,7 +24,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.ImageNotSupported
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Schedule
@@ -46,7 +41,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -495,41 +489,8 @@ fun CatatanFormScreen(
                         )
                     }
 
-                    val fieldErrors = listOfNotNull(
-                        state.judulErrorRes,
-                        state.deskripsiErrorRes,
-                        state.waktuErrorRes,
-                        state.fotoErrorRes
-                    ).map { errorRes -> stringResource(errorRes) }
-                    AnimatedVisibility(
-                        visible = fieldErrors.isNotEmpty(),
-                        enter = fadeIn() + expandVertically(),
-                        exit = fadeOut()
-                    ) {
-                        Surface(
-                            color = MaterialTheme.colorScheme.errorContainer,
-                            shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius)),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(dimensionResource(R.dimen.card_padding)),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.ErrorOutline,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onErrorContainer,
-                                    modifier = Modifier.size(dimensionResource(R.dimen.icon_size))
-                                )
-                                Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_sm)))
-                                Text(
-                                    text = fieldErrors.joinToString(" • "),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onErrorContainer
-                                )
-                            }
-                        }
-                    }
+                    // Pesan validasi field tampil inline di masing-masing field
+                    // (merah, hanya setelah Simpan), tidak diduplikasi banner di sini.
 
                     Button(
                         onClick = { viewModel.save(onSaved) },
